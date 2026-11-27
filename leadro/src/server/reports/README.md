@@ -16,7 +16,8 @@ Invariants:
 - Sensitivity is never re-decided here: a column's field set comes from its owner's field map (`fieldSetIn` throws at
   load for an unclassified column); owners without a map (payments, ledger, follow-ups, training) are `base` of their
   permission. Scope columns are the owners' ORG_UNIT / LEGAL_ENTITY columns; OWN / ASSIGNED and set-qualified grants
-  never open a dataset (fail closed, only narrower).
+  never open a dataset (fail closed, only narrower). Ledger MATERIAL_COST entries (and their reversals) additionally need
+  the `materials.view` `cost` set (the ledger's `materialCostVisibilityWhere` as the dataset's access gate; review P6-R1).
 - Columns no grant reveals are dropped and named (`hiddenColumns`); rows come only from grants that reveal every field
   set a filter or the date range reads; cells are projected per row; a sort the caller cannot read falls back to `id`.
 - A saved or shared view is only a definition: the runner's own permissions, scope and field sets apply every time.

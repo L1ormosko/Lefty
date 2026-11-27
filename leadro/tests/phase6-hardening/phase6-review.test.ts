@@ -93,7 +93,7 @@ describe.skip("P6-R2 employee KPIs never describe one person", () => {
   });
 });
 
-describe.skip("P6-R1 material costs stay behind the materials cost set in the report builder", () => {
+describe("P6-R1 material costs stay behind the materials cost set in the report builder", () => {
   const entryIds: Record<string, string> = {};
 
   beforeAll(async () => {
