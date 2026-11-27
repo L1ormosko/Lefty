@@ -131,14 +131,17 @@ describe("P6-R1 material costs stay behind the materials cost set in the report 
   });
 });
 
-describe.skip("P6-R4 KPI org unit filter is not an existence oracle", () => {
+describe("P6-R4 KPI org unit filter is not an existence oracle", () => {
   it("answers an unknown unit and an existing unit outside the viewer's scope the same way", async () => {
-    const outside = computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.cityB });
-    const unknown = computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: "no-such-unit" });
-    await expect(unknown).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
-    await expect(outside).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    const outside = () => computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.cityB });
+    const unknown = () => computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: "no-such-unit" });
+    await expect(unknown()).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(outside()).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     // Inside the scope (a descendant of the viewer's unit) is fine.
     const inside = await computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.cityA });
     expect(inside.rows[0]).toMatchObject({ value: 3 });
+    // An ancestor (State S) narrows to the covered units below it: the same figure, never more.
+    const ancestor = await computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.state });
+    expect(ancestor.rows[0]).toMatchObject({ value: 3 });
   });
 });

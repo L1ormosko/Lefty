@@ -19,12 +19,12 @@ before the fix. The regression tests are in `tests/phase6-hardening/phase6-revie
 | P6-R1 | Important | `src/server/reports/datasets-finance.ts:47` (`ledgerEntriesDataset`) | Fixed |
 | P6-R2 | Important | `src/lib/kpi-aggregation.ts:159-176` (`reduceGroup` RATIO / PER_HOUR), `src/server/analytics/productivity-facts.ts:17` | Fixed |
 | P6-R3 | Important | `src/server/ledger/entries.ts:39,65` (`listLedgerEntries`, `getLedgerEntry`; Phase 4) | Deferred (Phase 4 module, owner ruling) |
-| P6-R4 | Minor | `src/server/analytics/engine.ts:136` (`computeKpi` org unit filter) | Open |
+| P6-R4 | Minor | `src/server/analytics/engine.ts:136` (`computeKpi` org unit filter) | Fixed |
 | P6-R5 | Minor | `src/server/reports/exports.ts:174-179` (count, then rows, READ COMMITTED) | Open |
 | P6-R6 | Minor | `src/server/analytics/read-client.ts:16-19,36-42` | Open |
 | P6-R7 | Minor | `src/server/analytics/lead-facts.ts:100-131` (recovery money KPIs) | Open |
 | P6-R8 | Minor | `src/server/reports/views.ts:139` (`listViews`, one `canInTx` per row) | Open |
-| P6-R9 | Minor | `src/server/analytics/engine.ts:66-79` (`subtreeOf`, quadratic) | Open |
+| P6-R9 | Minor | `src/server/analytics/engine.ts:66-79` (`subtreeOf`, quadratic) | Fixed |
 | P6-R10 | Minor | `src/server/analytics/dashboards.ts:175-205` + engine (per-KPI transactions, TS aggregation) | Deferred (measured, SQL aggregation) |
 | P6-R11 | Minor | `src/server/analytics/financial-facts.ts:36` (`outstanding_amount` 50,000-row cap over all entries) | Deferred (known, Task 3) |
 | P6-R12 | Minor | `src/server/reports/datasets-work.ts:150` (training records by CURRENT placement) | Deferred (owner module's rule) |
@@ -65,8 +65,9 @@ materials rule says no). The helper added for P6-R1 is the one-line fix (`within
 ### P6-R4 (Minor, reproduced): the KPI endpoint's org unit filter was an existence oracle
 
 `GET /analytics/kpis/{key}?orgUnitId=` answered 400 "Unknown org unit" for a unit that does not exist but 200 with no rows for an
-existing unit outside the viewer's scope (the dashboard endpoint already answers both the same). Fix: a unit outside the KPI's
-coverage is the same 400.
+existing unit outside the viewer's scope (the dashboard endpoint already answers both the same). Fix: a unit none of whose subtree is
+in the KPI's coverage is the same 400 (an ancestor of the viewer's units still narrows to them); on a dashboard, a unit inside the family
+coverage but outside one KPI's narrower coverage gives that KPI empty rows, not an error.
 
 ### P6-R5 (Minor, by construction): an export could be silently truncated at the cap
 

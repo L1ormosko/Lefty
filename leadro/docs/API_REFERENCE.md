@@ -3624,14 +3624,17 @@ Data is read through the reporting read client (a replica when `REPORTING_DATABA
 - **Query** (strict): `from`, `to` (`YYYY-MM-DD`, tenant-local dates, both included, at most 366 days; required unless the KPI's period
   semantics is `SNAPSHOT`, which ignores them), `period` (`DAY | WEEK | MONTH | TOTAL`, default `TOTAL`; weeks start Monday),
   `groupBy` (`TENANT | STATE | REGION | CITY | BRANCH`, default `TENANT`; rolls each record's unit up the current org tree),
-  `orgUnitId?` (that unit and its descendants, always inside the caller's scope; unknown unit `400`). More than 50,000 source records is
+  `orgUnitId?` (that unit and its descendants; some of it must lie inside the caller's coverage of THIS KPI, an ancestor narrows to the covered
+  units below it; unknown and wholly outside are the same
+  `400`, review P6-R4). More than 50,000 source records is
   `400` (narrow the range or scope).
 - **Response**: `200 { data: { key, status, unit, estimate, timeZone, from, to, period, groupBy, rows, drillDown, blockedReason? } }`.
   A row: `periodStart` (local date the bucket starts; null for SNAPSHOT), `orgUnitId` (the group unit; null at TENANT level, or when no
   unit on the path has the level), `breakdownId?` (lead source id, LEAD_SOURCE KPIs), `currency?` (MONEY: one row per currency, never
   summed across currencies), `value` (COUNT count; RATE / RATIO / PER_HOUR numerator / denominator, PER_HOUR's denominator in hours; DURATION median seconds; MONEY minor units as a
   decimal string; null when undefined), `numerator?`, `denominator?`, `sampleCount`, `recordIds` (up to 50 source record ids),
-  `recordIdsTruncated`. `drillDown { recordType, anchor, from, to, orgUnitId }` says which records the ids are and how to list them with
+  `recordIdsTruncated`, `suppressed?` (RATIO / PER_HOUR employee KPIs: `true` when the group has fewer than 3 distinct employees; then
+  `value` null, no numerator / denominator, `sampleCount` 0, no record ids; review P6-R2). `drillDown { recordType, anchor, from, to, orgUnitId }` says which records the ids are and how to list them with
   the owning module's API (under the caller's own permissions). `estimate: true` marks an estimate (recovery estimated value, spec 9.7).
   A `BLOCKED_ON_SPEC` KPI returns `rows: []`, `drillDown: null` and `blockedReason`, never a value (spec 28.4).
 
