@@ -25,6 +25,8 @@ export interface ClaimedJob {
   maxAttempts: number;
   scheduleKey: string | null;
   scheduleWindow: string | null;
+  priority: number;
+  runAt: Date;
 }
 
 export interface ClaimOptions {
@@ -47,7 +49,7 @@ export async function claimJobs(options: ClaimOptions): Promise<ClaimedJob[]> {
   const limit = options.limit ?? 1;
   const typeFilter = options.types ? Prisma.sql`AND "type" = ANY(${[...options.types]}::text[])` : Prisma.empty;
   const tenantFilter = options.tenantIds ? Prisma.sql`AND "tenantId" = ANY(${[...options.tenantIds]}::text[])` : Prisma.empty;
-  return withQueueWorker((tx) =>
+  const claimed = await withQueueWorker((tx) =>
     tx.$queryRaw<ClaimedJob[]>`
       UPDATE "BackgroundJob"
          SET "status" = 'RUNNING', "lockedBy" = ${options.workerId}, "lockedAt" = ${now}, "heartbeatAt" = ${now},
@@ -59,8 +61,10 @@ export async function claimJobs(options: ClaimOptions): Promise<ClaimedJob[]> {
           ORDER BY "priority", "runAt", "id"
           LIMIT ${limit}
           FOR UPDATE SKIP LOCKED)
-      RETURNING "id", "tenantId", "type", "payload", "attempts", "maxAttempts", "scheduleKey", "scheduleWindow"`,
+      RETURNING "id", "tenantId", "type", "payload", "attempts", "maxAttempts", "scheduleKey", "scheduleWindow", "priority", "runAt"`,
   );
+  // RETURNING has no order: hand the jobs out in claim order.
+  return claimed.sort((a, b) => a.priority - b.priority || a.runAt.getTime() - b.runAt.getTime() || a.id.localeCompare(b.id));
 }
 
 const ownLock = (jobId: string, workerId: string) => ({ id: jobId, status: "RUNNING" as const, lockedBy: workerId });
