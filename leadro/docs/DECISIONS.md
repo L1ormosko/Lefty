@@ -1984,3 +1984,63 @@ These are manager-level choices made to keep moving; each is one template line, 
   actually exported (`rowCount`).
 - No migration, no new dependency, nothing in `prisma/` or the permission catalog changed. Developed against a private `leadro_p6t4_test`
   database (dropped at the end).
+
+## Phase 7 Task 2: job queue, worker, scheduler, outbox
+
+- **Module `src/server/background-jobs`** (named after the `background_jobs` permission module; `jobs` is the field-job module). No
+  migration, no new dependency: the Task 1 tables and contracts are used as written. Developed against a private `leadro_p7t2_test`
+  database (dropped at the end).
+- **Queue-worker context**: `withQueueWorker` (`queue-context.ts`) is the only code that sets `app.queue_worker = 'on'`; it is not exported
+  from `index.ts`. Claiming, completing, recovery, the scheduler and the outbox dispatcher run there; handlers never do. A tenant handler
+  gets `tenantId` + `withTenantTx` (= `withTenant(job.tenantId)`); the existing module entry points (`sweepFollowUps(tenantId)`, ...) open
+  that same context themselves. A system handler gets no tenant. A tenant handler given a system job (or the reverse) is DEAD
+  `invalid_job_scope`.
+- **Claim** exactly per contract (`UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED) RETURNING`), one job at a time per worker;
+  scale by processes. Every later write is guarded by `status = RUNNING AND lockedBy = me`, so a worker whose lock was recovered cannot
+  record an outcome (`LOCK_LOST`, logged). Heartbeat every 30 s; lock timeout 5 min -> FAILED `lock_expired` (DEAD on the last attempt).
+  Graceful shutdown finishes the running job; a claim taken after the stop signal is released (RUNNING > QUEUED, attempt given back).
+- **Retries**: equal-jitter exponential backoff (`src/lib/job-backoff.ts`): attempt n waits between half and all of
+  `min(1 h, 30 s * 2^(n-1))`. Default `maxAttempts` 5 (per handler, stored on the row at enqueue). DEAD when out of attempts or on a permanent
+  error: `JobError(code, { permanent: true })`, or an `AppError` of VALIDATION_FAILED / NOT_FOUND / FORBIDDEN / INVALID_STATE_TRANSITION /
+  UNAUTHENTICATED (a retry cannot fix them). Other AppErrors keep their code lower-cased (`conflict`, `internal`); Prisma errors are
+  `database_error`; anything else `handler_error`. Unknown type: `unknown_job_type`. The log line carries the error CLASS name only.
+- **Admin retry** of a DEAD job resets `attempts` to 0 (the CHECK `attempts <= maxAttempts` would otherwise refuse the next claim) and keeps
+  `lastErrorCode` as the history of why it died. A reason (3-500 chars) is required and audited (`background_job.retry`).
+- **Payloads**: ids and flat scalars only, enforced in code on top of the DB size CHECKs: no nested objects, no secret-looking keys (same
+  word list as `leadro_json_has_secret_key`), 4 KB jobs / 8 KB events. A violation throws into the caller's transaction (programming error).
+- **Scheduler**: system definitions are seeded from the code catalog `DEFAULT_SCHEDULES` by `ensureDefaultSchedules` (worker start-up;
+  creates missing rows, keeps job type / cron in step with the code, never touches `enabled`). Window label = the fire instant in UTC to the
+  minute (`2026-11-28T09:00Z`); idempotency key `schedule:<key>:<window>` per tenant. Due rows are locked `FOR UPDATE SKIP LOCKED`, each in
+  its own transaction. Missed windows collapse into ONE run labelled with the latest missed window; a definition with no `nextRunAt` is only
+  scheduled (not run). Cron: own five-field parser on the zone's wall clock (`src/lib/cron.ts`; numbers, ranges, steps, lists; no names, no
+  `L/W/#/?`; DST: repeated times fire once, skipped times fire at the jump). All defaults are in UTC (per-tenant local times can come with a
+  tenant row later). A definition whose job type has no handler in this worker is left due and logged.
+- **Effective definition per (tenant, key)**: the tenant's own row if it has one, else the system row. The admin API's enable / disable
+  writes the tenant row (same key, job type and cron as the default); the system fan-out skips every tenant that has a row for the key, and
+  enabled tenant rows fire on their own. Fan-out targets ACTIVE tenants only. Tenants never see system rows (RLS), so the schedule list is
+  built from the code catalog plus the tenant's rows plus its latest job per key. System-only schedules (`outbox.dispatch`) are neither
+  listed nor switchable by a tenant; operators use SQL (`OPERATIONS.md`).
+- **Defaults are ENABLED** (decided): nothing runs without a worker, every handler is idempotent, and each one only does what the module
+  already did when called by hand. Registered: notification delivery and retries (*/5), follow-up sweep (*/15), approval expiry (*/15; an
+  existing sweep, not in the brief's list, included because it had the same "worker calls it" contract), training sweep (hourly),
+  qualification expiry notifications (daily 06:15), training recommendation generation (daily 06:30), location coordinate retention
+  (daily 03:45; spec 22.2, likewise an existing sweep), outbox dispatch (every minute). **Performance recomputation is not registered**:
+  no "recompute everything" function exists (`computeMetricValuesAsSystem` needs a definition, period and employee set), so there is
+  nothing defined to schedule yet.
+- **Qualification expiry notifications** were missing (Phase 2 removed the events because nothing raised them). Added
+  `qualifications/expiry-sweep.ts`: `qualification.expiring` / `qualification.expired` (target `qualification`, `qualifications.view`,
+  no params) to the employee, idempotent per credential + expiry date (the Phase 2 dedupe key); expired = within the last 7 days only (like
+  training). Labels `NOTIFICATION.QUALIFICATION_EXPIRING|EXPIRED.TITLE|BODY` in the three catalogs. Managers / HR are not notified (they
+  have `GET /qualifications/expiring`); a follow-up can add them.
+- **Outbox**: `emitDomainEventInTx` in the business transaction; subscribers registered on `globalThis` (`registerDomainEventSubscriber`,
+  from `job-handlers.ts`). `outbox.dispatch` (system, every minute) locks undispatched events (SKIP LOCKED, batches of 200), enqueues one
+  `outbox.deliver` tenant job per (event, subscriber) with key `outbox:<eventId>:<subscriber>` and stamps `dispatchedAt` in the SAME
+  transaction (an event with no subscriber is just stamped). Each delivery runs the subscriber in `withTenant(event.tenantId)` and retries on
+  its own, so one failing subscriber never blocks another. Subscribers see events dispatched after they were registered (no replay).
+  Causation: `causedBy: { parent, ruleVersionId }` sets `causationChain = parent.chain + parent.id` (hard stop 16); Task 3 applies its
+  lower depth limit and same-rule-same-entity suppression on top. Latency: up to about a minute plus the poll interval.
+- **Registration**: `src/server/job-handlers.ts` is the one place that maps job types to module functions (thin wrappers; the business
+  modules do not import the queue), and calls `registerNotificationTargets()` so notifications raised in the worker resolve. The worker
+  script imports it; routes do not need it (they only read jobs).
+- **Tests share the database**: every test registers unique job types and passes `types` / `tenantIds` / `keys` to claims, worker passes
+  and scheduler ticks, so a test worker never touches another file's jobs (the worker options exist for that and for dedicated workers).

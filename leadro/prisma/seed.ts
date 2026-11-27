@@ -1,5 +1,6 @@
 import { assertPasswordMeetsPolicy, hashPassword } from "../src/server/auth";
 import { PERMISSION_CATALOG, permissionKey } from "../src/server/authz";
+import { DEFAULT_SCHEDULES, ensureDefaultSchedules } from "../src/server/background-jobs";
 import { prisma } from "../src/server/db";
 import { seedFieldOperationsData } from "./seed/seed-field-operations";
 import { seedFinanceData } from "./seed/seed-finance";
@@ -56,6 +57,9 @@ async function main(): Promise<void> {
   const password = readSeedPassword();
 
   await seedPermissionCatalog();
+  // Phase 7: the default system schedules (the worker writes them at start-up too; idempotent, `enabled` is never changed).
+  await ensureDefaultSchedules();
+  console.log(`scheduled jobs: ${DEFAULT_SCHEDULES.length} default schedules`);
   const passwordHash = await hashPassword(password);
   for (const spec of TENANT_SPECS) {
     const result = await seedTenant(spec, passwordHash);

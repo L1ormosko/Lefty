@@ -15,7 +15,9 @@ Public API (`index.ts`):
 - API-facing: `checkEligibilityAsActor` (needs `qualifications.view` over the employee),
   `renderEligibilityFailure(translate, failure)` for server-rendered text.
 - Expiry: `findExpiringQualifications(tx, tenantId, { withinDays?, includeExpired? })` (system query for the
-  notification engine, no actor) and `listExpiringQualifications(actor, query)` (scoped API).
+  notification engine, no actor) and `listExpiringQualifications(actor, query)` (scoped API). `sweepQualificationExpiry(tenantId)`
+  (Phase 7: run by the scheduled job `qualifications.expiry_sweep`) raises `qualification.expiring` / `.expired` to the employee, once
+  per credential and expiry date; target `qualification` (`registerQualificationNotificationTarget`, `qualifications.view`).
 - Training (Phase 5): `grantTrainingQualificationInTx(tx, ctx, { employeeId, certificationId, completedOn, expiresOn,
   trainingRecordId })` creates or renews (never shortens) the VERIFIED TRAINING qualification a verified training record
   supports; `restateTrainingQualificationInTx(tx, ctx, { qualificationId, basis, reason })` revokes it (basis null) or

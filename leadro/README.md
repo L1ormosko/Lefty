@@ -51,6 +51,7 @@ there only so `prisma migrate dev` can create its shadow database.
 | `npm run db:deploy` | `prisma migrate deploy` on the dev database |
 | `npm run db:migrate:test` | `prisma migrate deploy` on `leadro_test` (also done automatically by `npm test`) |
 | `npm run i18n:check` | Verifies every translation catalog has the same keys and placeholders |
+| `npm run worker` | Background worker + scheduler (`-- --once` for one pass); see `docs/OPERATIONS.md` |
 | `npm run seed` | Dev seed: permission catalog + two demo tenants; needs `SEED_PASSWORD` (>= 16 chars, never printed), refuses in production |
 
 ## Development seed

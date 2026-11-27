@@ -58,6 +58,7 @@ in `src/`); tests may import internals when they need to.
 | Development dashboard (Phase 5) | `development-dashboard` | the manager development dashboard of one employee (`GET /employees/{id}/development`): a read model composed only from the performance, coaching and development modules' read functions; per-series values with history, evidence links and the position among comparable colleagues in the viewer's scope (`src/lib/metric-position.ts`, never a score); coaching content only with the `coaching` field set; nothing that decides work imports it (spec 10.3) |
 | Customer feedback (Phase 5) | `customer-feedback` | feedback recorded by hand by Customer Relations (rating and / or comment about a job and optionally one assigned employee; channel MANUAL), scoped by the job's org unit, never edited, voided once; a metric input only through a published CUSTOMER_FEEDBACK_AVERAGE definition |
 | Reports (Phase 6) | `reports` | the report builder (spec 13.5): dataset registry over other modules' tables (field sets copied from the owners' field maps, owners' unit scope columns), the scoped paginated query, saved views and sharing by role, synchronous capped CSV exports (formula-escaped, decimal money per currency, tenant-zone dates) and the export log; writes only its own tables and the audit log |
+| Background jobs (Phase 7) | `background-jobs` | the one DB-backed job queue (enqueue in the business transaction, SKIP LOCKED claims, heartbeat / lock expiry, retries with backoff, dead letter), the worker (`npm run worker`), the cron scheduler (one idempotent job per definition, tenant and window) and the transactional outbox with per-subscriber delivery; handler and subscriber registrations live in `src/server/job-handlers.ts`; operations: `OPERATIONS.md` |
 
 Self-service (spec 5.11, `/api/v1/me/**`): each Phase 5 module owns a `self-service.ts` with the caller's own rows (published metric
 values with evidence, shared coaching / context notes, training assignments and records, qualifications, non-draft plans without private
@@ -74,7 +75,7 @@ accepted by a person. Records about the caller are out of reach of their own man
 
 Not built (spec 2.2 modules for later phases): compensation / commission / employee statements (blocked on an
 approved compensation spec, 28.4; the Phase 4 financial core is built without any formula), automation, reporting, integrations,
-a payment provider, a scheduler / worker, and every UI for the Phase 2, 3, 4 and 5 modules (the backend is complete behind `/api/v1`;
+a payment provider, and every UI for the Phase 2, 3, 4 and 5 modules (the backend is complete behind `/api/v1`;
 screens are deferred). There is no
 tenant-provisioning module: tenants come from the seed.
 
@@ -90,7 +91,8 @@ registries therefore live on `globalThis` (same pattern as the Prisma client): t
 target resolvers (`notifications/target-access.ts`), the outcome-recorded handlers
 (`job-outcomes/events.ts`) and the follow-up target access (`follow-ups/targets.ts`; the unregistered
 recovery-case default fails closed). The approval subject handlers (`approvals/registry.ts`), the job status-change handlers (`jobs/status-events.ts`), the outcome-corrected handlers (`job-outcomes/events.ts`) the provider intake event handlers (`payments/intake-handlers.ts`), the payment providers (`payments/provider.ts`) and the ledger correction handlers (`ledger/correction-events.ts`) follow the same pattern. `src/server/notification-targets.ts` is the one place that
-registers them at start-up (called from `src/instrumentation.ts` and the notifications route).
+registers them at start-up (called from `src/instrumentation.ts` and the notifications route). The Phase 7 job handlers and domain event
+subscribers (`background-jobs/registry.ts`, `background-jobs/outbox.ts`) follow it too; `src/server/job-handlers.ts` registers them for the worker.
 
 **Shared offline gate.** Every technician write that can arrive late from a device (shifts, location
 events, arrival, start work, notes, materials, attachments, completion, outcomes, follow-up status,
@@ -216,9 +218,9 @@ branch/org-unit default -> tenant default; time zone likewise. Timestamps are st
 ## 10. Technology and deviations
 
 Stack as in spec 2.4 narrowed per the project rulings (`DECISIONS.md`): local credential auth behind
-an interface instead of a managed IdP; no queue, scheduler or worker process, object storage, maps / geocoding, or notification providers
-(no fake integrations, spec 28.3, so invitation and reset emails cannot be delivered; the overdue
-sweep and the pending-notification delivery are functions a future worker calls). There is no
+an interface instead of a managed IdP; no object storage, maps / geocoding, or notification providers
+(no fake integrations, spec 28.3, so invitation and reset emails cannot be delivered; the sweeps and
+the pending-notification delivery run as scheduled jobs of the Phase 7 worker, `OPERATIONS.md`). There is no
 unauthenticated integration intake for leads (webhook / API-key sources). The mobile app (React
 Native) and every Phase 2 / 3 screen are not built; the field-sync and `/api/v1` contracts are what
 they will consume.

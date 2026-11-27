@@ -3754,3 +3754,47 @@ unknown = `400`). Unknown dataset / column / filter = `400` (`field` = `datasetK
 - **Permission**: `audit.view` (tenant-level) sees every export; otherwise `reports.view` and only the caller's own. **Query** (strict):
   `cursor`, `limit`, `datasetKey?`, `actorId?`, `status?`. **Response**: `200 { data, page }` newest first: `id, actorId, datasetKey,
   savedViewId, filters, filtersHash, scopeOrgUnitId, columns, format, status, rowCount, rowLimit, failureCode, createdAt`.
+
+## Background jobs and schedules (`/api/v1/background-jobs/**`) - Phase 7
+
+Code: `src/server/background-jobs` (README there), routes `src/app/api/v1/background-jobs/**`, handler registrations
+`src/server/job-handlers.ts`, how to run the worker: `OPERATIONS.md`. Design decisions: `DECISIONS.md` "Phase 7 Task 2". Every endpoint
+runs inside the caller's tenant: RLS shows only that tenant's jobs and definitions, so system jobs (no tenant, e.g. `outbox.dispatch`) and other
+tenants' jobs are never listed and are `404` by id. Jobs carry ids only; `lastErrorCode` is a stable snake_case code (never a message).
+
+**Job fields** (`BackgroundJob`): `id, type, status (QUEUED | RUNNING | SUCCEEDED | FAILED | DEAD), priority, runAt, attempts, maxAttempts,
+lockedAt, heartbeatAt, lastErrorCode, lastErrorAt, completedAt, idempotencyKey, scheduleKey, scheduleWindow, createdAt, updatedAt`; the detail
+adds `payload`. `lockedBy` (a worker host name) and `tenantId` are never returned. Labels: `BACKGROUND_JOB.STATUS.*`.
+
+### GET /api/v1/background-jobs
+
+- **Permission**: `background_jobs.view` (tenant-level). **Query** (strict): `status?`, `type?` (dotted key), `scheduleKey?`, `createdFrom?`,
+  `createdTo?` (ISO instants, `[from, to)`), `cursor`, `limit`. **Response**: `200 { data, page }`, newest first (`createdAt`, then `id`).
+
+### GET /api/v1/background-jobs/{id}
+
+- **Permission**: `background_jobs.view` (tenant-level). **Response**: `200 { data }` (job fields + `payload`); `404` for a system job, another
+  tenant's job or an unknown id.
+
+### POST /api/v1/background-jobs/{id}/retry
+
+- **Permission**: `background_jobs.manage` (tenant-level). **Body** (strict): `{ reason }` (3-500). **Purpose**: DEAD -> QUEUED, due now,
+  `attempts` reset to 0 (the last error code stays as history). `409 INVALID_STATE_TRANSITION` for any other status. **Audit**:
+  `background_job.retry` with the reason.
+
+### GET /api/v1/background-jobs/schedules
+
+- **Permission**: `background_jobs.view` (tenant-level). **Response**: `200 { data: [...] }`, the default schedules that run per tenant (system-only
+  ones such as `outbox.dispatch` are not listed): `key, jobType, cron, timeZone ("UTC"), summary, enabled (for this tenant), source (DEFAULT |
+  TENANT), lastJob { id, status, scheduleWindow, createdAt } | null`.
+
+### POST /api/v1/background-jobs/schedules/{key}/disable
+
+- **Permission**: `background_jobs.manage` (tenant-level). **Body** (strict): `{ reason }`. **Purpose**: the scheduler stops creating this job for
+  the caller's tenant (a tenant row overrides the default; other tenants are unaffected). Unknown or system-only key: `404`. Repeating the current
+  state changes and records nothing. **Response**: `200 { data }` (the schedule view). **Audit**: `scheduled_job_definition.disable`.
+
+### POST /api/v1/background-jobs/schedules/{key}/enable
+
+- **Permission**: `background_jobs.manage` (tenant-level). **Body** (strict): `{ reason }`. **Purpose**: the schedule runs for the tenant again,
+  from its next window (missed windows are not replayed). **Response**: `200 { data }`. **Audit**: `scheduled_job_definition.enable`.
