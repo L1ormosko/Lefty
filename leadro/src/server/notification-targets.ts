@@ -7,6 +7,7 @@ import { registerJobNotificationTarget } from "@/server/jobs";
 import { registerLeadNotifications } from "@/server/leads";
 import { registerMaterialCostApprovalSubject } from "@/server/materials";
 import { registerMetricDefinitionApprovalSubject } from "@/server/performance";
+import { registerQualificationNotificationTarget } from "@/server/qualifications";
 import { registerRecoveryEngine, registerRecoveryFollowUpTarget, registerRecoveryNotificationTarget } from "@/server/recovery";
 import { registerTrainingNotificationTargets } from "@/server/training";
 
@@ -38,6 +39,8 @@ export function registerNotificationTargets(): void {
   registerDataChallengeNotificationTarget();
   // Phase 5: publishing a performance metric definition version (always through an approval request).
   registerMetricDefinitionApprovalSubject();
+  // Phase 7: credential expiry notifications (raised by the scheduled `qualifications.expiry_sweep` job).
+  registerQualificationNotificationTarget();
 }
 
 registerNotificationTargets();

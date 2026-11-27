@@ -35,6 +35,10 @@ export const NOTIFICATION_EVENTS = {
   "training.overdue": { templateKey: "NOTIFICATION.TRAINING_OVERDUE", critical: false, targetType: "training_assignment", params: [] },
   "training.expiring": { templateKey: "NOTIFICATION.TRAINING_EXPIRING", critical: false, targetType: "training_record", params: [] },
   "training.expired": { templateKey: "NOTIFICATION.TRAINING_EXPIRED", critical: false, targetType: "training_record", params: [] },
+  // Credentials (§10.1, §14.2; Phase 7 Task 2 scheduled sweep): the employee hears that a VERIFIED qualification expires
+  // within the tenant's warning days or has just expired. Links to the qualification; no params (catalog names are tenant text).
+  "qualification.expiring": { templateKey: "NOTIFICATION.QUALIFICATION_EXPIRING", critical: false, targetType: "qualification", params: [] },
+  "qualification.expired": { templateKey: "NOTIFICATION.QUALIFICATION_EXPIRED", critical: false, targetType: "qualification", params: [] },
   // Data challenges (spec 10.4, 5.8): those who route challenges hear about a new one, the reviewer about an assignment (both
   // link to the challenge). The employee hears that theirs was decided WITHOUT a link: they hold no data_challenges.view and
   // read it through self-service. No params: the statement and resolution are free text.

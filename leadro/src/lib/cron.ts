@@ -39,14 +39,20 @@ const FIELDS = [
   { name: "day of week", min: 0, max: 7 },
 ] as const;
 
-function parseNumber(text: string, field: (typeof FIELDS)[number]): number {
+interface FieldRange {
+  name: string;
+  min: number;
+  max: number;
+}
+
+function parseNumber(text: string, field: FieldRange): number {
   if (!/^\d{1,2}$/.test(text)) throw new CronParseError(`Invalid ${field.name} value "${text}".`);
   const value = Number(text);
   if (value < field.min || value > field.max) throw new CronParseError(`${field.name} must be between ${field.min} and ${field.max}.`);
   return value;
 }
 
-function parseField(text: string, field: (typeof FIELDS)[number]): Set<number> {
+function parseField(text: string, field: FieldRange): Set<number> {
   const values = new Set<number>();
   for (const part of text.split(",")) {
     const [rangeText, stepText, extra] = part.split("/");

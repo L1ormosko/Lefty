@@ -20,6 +20,9 @@ export { createAvailability, deleteAvailability, listAvailability } from "./avai
 // Expiring credentials (notifications, HR list)
 export { findExpiringQualifications, listExpiringQualifications, qualificationWarningDays } from "./expiring";
 export type { ExpiringQualification } from "./expiring";
+// The scheduled credential-expiry notifications (job `qualifications.expiry_sweep`) and their notification target
+export { sweepQualificationExpiry, registerQualificationNotificationTarget } from "./expiry-sweep";
+export type { QualificationExpirySweepResult } from "./expiry-sweep";
 
 // The eligibility engine (dispatch, assignment)
 export {
