@@ -73,7 +73,7 @@ divides numerator records by the hours of a time base. Ledger KPIs count a REVER
 ### `jobs_per_employee`
 
 - **Status**: ACTIVE
-- **Definition**: Completed jobs per technician who led at least one of them. A group figure only: never listed or ranked per employee.
+- **Definition**: Completed jobs per technician who led at least one of them. A group figure only: never listed or ranked per employee; a group of fewer than 3 technicians is suppressed (no value).
 - **Formula**: count(jobs completed in the period with a LEAD assignee) / count(distinct LEAD assignees of those jobs), per group.
 - **Unit**: RATIO
 - **Source records**: `Job`, `JobAssignment`, `OrganizationalAssignment`
@@ -457,7 +457,7 @@ divides numerator records by the hours of a time base. Ledger KPIs count a REVER
 ### `employee_productivity`
 
 - **Status**: ACTIVE
-- **Definition**: Completed jobs per RECORDED shift hour (no shift schedule is modelled, so the time base is the shifts employees actually clocked). A group figure for development use only: never listed or ranked per employee.
+- **Definition**: Completed jobs per RECORDED shift hour (no shift schedule is modelled, so the time base is the shifts employees actually clocked). A group figure for development use only: never listed or ranked per employee; a group of fewer than 3 employees (jobs and shifts together) is suppressed (no value).
 - **Formula**: count(jobs completed in the period with a LEAD assignee) / sum(endedAt - startedAt of ENDED shifts started in the period, in hours), per group. A shift counts wholly in the bucket it started in.
 - **Unit**: PER_HOUR
 - **Source records**: `Job`, `JobAssignment`, `Shift`, `OrganizationalAssignment`

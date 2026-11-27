@@ -31,7 +31,10 @@ export interface KpiFact {
   durationMs?: number;
   /** MONEY: amount in minor units. */
   amountMinor?: bigint;
-  /** RATIO: who contributed the record (the denominator counts distinct contributors). */
+  /**
+   * RATIO / PER_HOUR: the employee the record belongs to. RATIO's denominator counts distinct contributors; for both units a group
+   * with fewer than `MIN_EMPLOYEES_PER_GROUP` distinct contributors is suppressed. Never emitted in a row.
+   */
   contributorId?: string;
   /**
    * PER_HOUR: hours this record adds to the denominator (e.g. one recorded shift). A fact WITH hours is a time-base record and is
@@ -59,6 +62,26 @@ export interface KpiValueRow {
   /** Up to `MAX_DRILL_DOWN_IDS` source record ids, in a stable order. */
   recordIds: string[];
   recordIdsTruncated: boolean;
+  /**
+   * Employee KPIs (RATIO, PER_HOUR) only: the group has fewer than `MIN_EMPLOYEES_PER_GROUP` distinct employees, so its figure
+   * would describe one or two people (spec 10.3: group figures only). Value null, no numerator / denominator, no record ids,
+   * sample count 0.
+   */
+  suppressed?: true;
+}
+
+/**
+ * Smallest number of distinct employees behind an employee-KPI row (jobs per employee, productivity). Below it a "group figure" is
+ * one person's figure (their completed jobs, their clocked hours), which spec 10.3 and PLAN-phase6 keep out of dashboards.
+ * Phase 6 review P6-R2; the value is a ruling for the owner (Phase 5's peer position uses 4).
+ */
+export const MIN_EMPLOYEES_PER_GROUP = 3;
+
+/** Units whose facts belong to employees (`contributorId`) and are therefore suppressed for small groups. */
+const EMPLOYEE_UNITS: ReadonlySet<KpiUnit> = new Set<KpiUnit>(["RATIO", "PER_HOUR"]);
+
+function distinctContributors(facts: readonly KpiFact[]): number {
+  return new Set(facts.map((fact) => fact.contributorId).filter((id): id is string => id !== undefined)).size;
 }
 
 /** The instants a local date range covers: [start of `from`, start of the day after `to`) in `zone`. */
@@ -204,7 +227,11 @@ export function aggregateFacts(facts: readonly KpiFact[], unit: KpiUnit, options
     group.facts.push(fact);
   }
 
-  const rows = [...groups.values()].map(({ row, facts: groupFacts }) => {
+  const rows = [...groups.values()].map(({ row, facts: groupFacts }): KpiValueRow => {
+    const contributors = distinctContributors(groupFacts);
+    if (EMPLOYEE_UNITS.has(unit) && contributors > 0 && contributors < MIN_EMPLOYEES_PER_GROUP) {
+      return { ...row, value: null, sampleCount: 0, recordIds: [], recordIdsTruncated: false, suppressed: true };
+    }
     // PER_HOUR lists the numerator records only: the drill-down names ONE record type.
     const ids = groupFacts.filter((fact) => unit !== "PER_HOUR" || fact.hours === undefined).map((fact) => fact.recordId).sort();
     return {

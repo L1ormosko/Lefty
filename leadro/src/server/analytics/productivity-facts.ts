@@ -7,13 +7,14 @@ import { ledJobFacts, primaryPlacements } from "./operational-facts";
  * Employee productivity (spec 13.1): completed jobs per RECORDED shift hour, a group figure for development use. LEADRO models no
  * shift schedule, so the time base is the shifts employees clocked (`Shift.startedAt` to `endedAt`). Jobs come from `ledJobFacts`
  * (lead technician's placement at completion); hours from ENDED shifts started in the range, attributed to the employee's
- * PRIMARY placement at the shift start (spec 3). Employees are never returned: the aggregation sees only units and hours.
+ * PRIMARY placement at the shift start (spec 3). Each fact carries its employee as `contributorId` only so the aggregation can
+ * suppress groups of fewer than `MIN_EMPLOYEES_PER_GROUP` people (review P6-R2); employees are never returned in a row.
  */
 
 const MS_PER_HOUR = 3_600_000;
 
 const employeeProductivity: KpiFactLoader = async (context) => {
-  const jobs = (await ledJobFacts(context)).map(({ contributorId: _employee, ...fact }) => fact);
+  const jobs = await ledJobFacts(context);
   const shifts = assertWithinRowCap(
     await context.tx.shift.findMany({
       where: context.where<Prisma.ShiftWhereInput>({ tenantId: context.tenantId, status: "ENDED", startedAt: rangeOf(context), endedAt: { not: null } }),
@@ -28,7 +29,7 @@ const employeeProductivity: KpiFactLoader = async (context) => {
     const worked = ((shift.endedAt as Date).getTime() - shift.startedAt.getTime()) / MS_PER_HOUR;
     const orgUnitId = placementAt(placementsOf.get(shift.employeeId) ?? [], shift.startedAt);
     if (worked <= 0 || orgUnitId === null || !context.unitVisible(orgUnitId)) continue;
-    hours.push({ recordId: shift.id, at: shift.startedAt, orgUnitId, hours: worked });
+    hours.push({ recordId: shift.id, at: shift.startedAt, orgUnitId, hours: worked, contributorId: shift.employeeId });
   }
   return [...jobs, ...hours];
 };

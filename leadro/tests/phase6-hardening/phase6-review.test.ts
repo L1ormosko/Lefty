@@ -55,7 +55,7 @@ describe("checked: report pages on a nullable sort column", () => {
   });
 });
 
-describe.skip("P6-R2 employee KPIs never describe one person", () => {
+describe("P6-R2 employee KPIs never describe one person", () => {
   const june = { from: "2026-06-01", to: "2026-06-30", period: "TOTAL" as const, groupBy: "CITY" as const };
 
   beforeAll(async () => {

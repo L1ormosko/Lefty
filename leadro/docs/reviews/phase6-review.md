@@ -17,7 +17,7 @@ before the fix. The regression tests are in `tests/phase6-hardening/phase6-revie
 | Id | Severity | Where | Status |
 |---|---|---|---|
 | P6-R1 | Important | `src/server/reports/datasets-finance.ts:47` (`ledgerEntriesDataset`) | Fixed |
-| P6-R2 | Important | `src/lib/kpi-aggregation.ts:159-176` (`reduceGroup` RATIO / PER_HOUR), `src/server/analytics/productivity-facts.ts:17` | Open |
+| P6-R2 | Important | `src/lib/kpi-aggregation.ts:159-176` (`reduceGroup` RATIO / PER_HOUR), `src/server/analytics/productivity-facts.ts:17` | Fixed |
 | P6-R3 | Important | `src/server/ledger/entries.ts:39,65` (`listLedgerEntries`, `getLedgerEntry`; Phase 4) | Deferred (Phase 4 module, owner ruling) |
 | P6-R4 | Minor | `src/server/analytics/engine.ts:136` (`computeKpi` org unit filter) | Open |
 | P6-R5 | Minor | `src/server/reports/exports.ts:174-179` (count, then rows, READ COMMITTED) | Open |

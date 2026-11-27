@@ -34,5 +34,6 @@ Invariants:
 3. Money is summed per currency only; ledger KPIs sum signed `LedgerEntry` amounts with a REVERSAL under the type it reverses (the
    ledger is the source of truth; sold revenue is the one outcome-based amount); recovery CONFIRMED revenue and ESTIMATED value are separate keys (`estimate: true`, spec 9.7).
 4. No ranking of individuals: employee identities are only ratio contributors / placement lookups and never leave the engine
-   (spec 10.3); `jobs_per_employee` and `employee_productivity` are group figures only.
+   (spec 10.3); `jobs_per_employee` and `employee_productivity` are group figures only, and a row whose group has fewer than
+   `MIN_EMPLOYEES_PER_GROUP` (3) distinct employees is `suppressed` (no value, no record ids; review P6-R2).
 5. Bounded: ranges up to 366 days, at most 50,000 source records per request (else a truthful 400), drill-down ids capped at 50.
