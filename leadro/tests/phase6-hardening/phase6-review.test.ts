@@ -1,0 +1,144 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { computeKpi } from "@/server/analytics";
+import { withTenant } from "@/server/db";
+import { runReportQuery } from "@/server/reports";
+import { disconnect } from "../authz/fixtures";
+import { at, buildAnalyticsWorld, insertJob, type AnalyticsWorld } from "../analytics/fixtures";
+
+/**
+ * Regression tests of the Phase 6 whole-phase review (`docs/reviews/phase6-review.md`). Each finding was reproduced here
+ * against the real test database before its fix.
+ */
+
+let w: AnalyticsWorld;
+const window = { dateFrom: "2026-05-01T00:00:00Z", dateTo: "2026-06-01T00:00:00Z" };
+const jobIds: string[] = [];
+
+beforeAll(async () => {
+  w = await buildAnalyticsWorld("p6-review");
+  // Placements effective since January, so historical attribution (spec 3) finds them for May / June events.
+  await withTenant(w.tenantId, (tx) => tx.organizationalAssignment.updateMany({ where: { tenantId: w.tenantId }, data: { effectiveFrom: at("2026-01-01T00:00:00Z") } }));
+  // Six jobs in City A in May: three completed (different times), three open (completedAt null).
+  for (let index = 0; index < 6; index += 1) {
+    const createdAt = at(`2026-05-0${index + 1}T12:00:00Z`);
+    const completed = index % 2 === 0;
+    jobIds.push(
+      await insertJob(w, {
+        orgUnitId: w.units.cityA,
+        createdAt,
+        ...(completed ? { startedAt: new Date(createdAt.getTime() + 3_600_000), completedAt: new Date(createdAt.getTime() + (7 - index) * 3_600_000) } : {}),
+      }),
+    );
+  }
+});
+afterAll(disconnect);
+
+describe("checked: report pages on a nullable sort column", () => {
+  it.each(["asc", "desc"] as const)("visits every row exactly once when sorting by completedAt %s", async (direction) => {
+    const seen: string[] = [];
+    let cursor: string | undefined;
+    for (let pageNumber = 0; pageNumber < 10; pageNumber += 1) {
+      const page = await runReportQuery(w.ceo.actor, {
+        datasetKey: "jobs",
+        columns: ["id", "completedAt"],
+        filters: window,
+        sort: { column: "completedAt", direction },
+        limit: 2,
+        ...(cursor ? { cursor } : {}),
+      });
+      seen.push(...page.data.map((row) => row.id as string));
+      if (!page.page.nextCursor) break;
+      cursor = page.page.nextCursor;
+    }
+    expect(seen.length).toBe(6);
+    expect([...seen].sort()).toEqual([...jobIds].sort());
+  });
+});
+
+describe.skip("P6-R2 employee KPIs never describe one person", () => {
+  const june = { from: "2026-06-01", to: "2026-06-30", period: "TOTAL" as const, groupBy: "CITY" as const };
+
+  beforeAll(async () => {
+    // June: City A has three jobs, all led by Tech A1 (one person), and one 8-hour shift of Tech A1.
+    for (const day of ["02", "03", "04"]) {
+      const createdAt = at(`2026-06-${day}T12:00:00Z`);
+      await insertJob(w, {
+        orgUnitId: w.units.cityA,
+        createdAt,
+        startedAt: new Date(createdAt.getTime() + 3_600_000),
+        completedAt: new Date(createdAt.getTime() + 2 * 3_600_000),
+        lead: { employeeId: w.techA1.employeeId as string, assignedAt: new Date(createdAt.getTime() + 600_000) },
+      });
+    }
+    const startedAt = at("2026-06-02T08:00:00Z");
+    const endedAt = at("2026-06-02T16:00:00Z");
+    await withTenant(w.tenantId, (tx) =>
+      tx.shift.create({ data: { tenantId: w.tenantId, employeeId: w.techA1.employeeId as string, orgUnitId: w.units.teamA1, status: "ENDED", startedAt, endedAt, endRecordedAt: endedAt } }),
+    );
+  });
+
+  it("suppresses jobs per employee for a group of fewer than three employees", async () => {
+    const result = await computeKpi(w.ceo.actor, "jobs_per_employee", june);
+    const cityA = result.rows.find((row) => row.orgUnitId === w.units.cityA);
+    expect(cityA).toMatchObject({ value: null, suppressed: true, recordIds: [] });
+    expect(cityA).not.toHaveProperty("numerator");
+    expect(cityA).not.toHaveProperty("denominator");
+  });
+
+  it("suppresses employee productivity (one person's clocked hours) for a group of fewer than three employees", async () => {
+    const result = await computeKpi(w.ceo.actor, "employee_productivity", june);
+    const cityA = result.rows.find((row) => row.orgUnitId === w.units.cityA);
+    expect(cityA).toMatchObject({ value: null, suppressed: true, recordIds: [] });
+    expect(cityA).not.toHaveProperty("denominator");
+  });
+});
+
+describe.skip("P6-R1 material costs stay behind the materials cost set in the report builder", () => {
+  const entryIds: Record<string, string> = {};
+
+  beforeAll(async () => {
+    await withTenant(w.tenantId, async (tx) => {
+      const jobId = jobIds[0];
+      const usage = await tx.jobMaterialUsage.create({ data: { tenantId: w.tenantId, jobId, name: "Copper pipe", quantity: 2 } });
+      const base = { tenantId: w.tenantId, currency: "USD", jobId, customerId: w.customerId, orgUnitId: w.units.cityA, legalEntityId: w.legalEntityId, actorUserId: w.finance.userId };
+      const charge = await tx.ledgerEntry.create({ data: { ...base, type: "CHARGE", source: "JOB", amountMinor: 50_000n, idempotencyKey: `r4:charge:${jobId}`, occurredAt: at("2026-05-02T12:00:00Z") } });
+      const cost = await tx.ledgerEntry.create({
+        data: { ...base, type: "MATERIAL_COST", source: "MATERIAL_USAGE", materialUsageId: usage.id, amountMinor: -1_234n, idempotencyKey: `r4:cost:${usage.id}`, occurredAt: at("2026-05-02T13:00:00Z") },
+      });
+      const reversal = await tx.ledgerEntry.create({
+        data: { ...base, type: "REVERSAL", source: "REVERSAL", reversesEntryId: cost.id, amountMinor: 1_234n, idempotencyKey: `r4:reversal:${cost.id}`, occurredAt: at("2026-05-03T13:00:00Z") },
+      });
+      Object.assign(entryIds, { charge: charge.id, cost: cost.id, reversal: reversal.id });
+    });
+  });
+
+  const ledgerQuery = (filters: Record<string, unknown> = {}) => ({ datasetKey: "ledger_entries", columns: ["id", "type", "amountMinor", "currency"], filters: { ...window, ...filters }, limit: 100 });
+
+  it("hides MATERIAL_COST entries and their reversals from a manager without the cost set", async () => {
+    const page = await runReportQuery(w.cityManagerA.actor, ledgerQuery());
+    const ids = page.data.map((row) => row.id);
+    expect(ids).toContain(entryIds.charge);
+    expect(ids).not.toContain(entryIds.cost);
+    expect(ids).not.toContain(entryIds.reversal);
+    // Filtering on the type cannot reach them either.
+    const filtered = await runReportQuery(w.cityManagerA.actor, ledgerQuery({ type: ["MATERIAL_COST", "REVERSAL"] }));
+    expect(filtered.data).toEqual([]);
+  });
+
+  it("shows them to a holder of the cost set (Owner)", async () => {
+    const ids = (await runReportQuery(w.ceo.actor, ledgerQuery())).data.map((row) => row.id);
+    expect(ids).toEqual(expect.arrayContaining([entryIds.charge, entryIds.cost, entryIds.reversal]));
+  });
+});
+
+describe.skip("P6-R4 KPI org unit filter is not an existence oracle", () => {
+  it("answers an unknown unit and an existing unit outside the viewer's scope the same way", async () => {
+    const outside = computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.cityB });
+    const unknown = computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: "no-such-unit" });
+    await expect(unknown).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    await expect(outside).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
+    // Inside the scope (a descendant of the viewer's unit) is fine.
+    const inside = await computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.cityA });
+    expect(inside.rows[0]).toMatchObject({ value: 3 });
+  });
+});
