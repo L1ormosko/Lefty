@@ -560,6 +560,11 @@ Rules:
   check, so a KPI outside the set is not covered (fail closed, like every `set` qualifier).
 - **Finance gains no operational dashboards** (spec 26.3); the COO and managers get no financial dashboard family.
 - **Employee-level analytics** stay in the Phase 5 read models (`performance.*`); no dashboard family ranks individuals (spec 10.3-10.4).
+  The two employee KPIs (`jobs_per_employee`, `employee_productivity`) return a `suppressed` row (no value) for any group of fewer than
+  3 distinct employees, so a branch / day / small-unit grouping never becomes one person's figure (review P6-R2).
+- **Material costs in the report builder**: the `ledger_entries` dataset returns MATERIAL_COST entries and their reversals only where the
+  runner's `materials.view` grant reveals `cost` (review P6-R1), the same rule as the cost KPIs. The Phase 4 ledger API
+  (`/api/v1/finance/ledger`) does not apply it yet (review P6-R3, owner ruling pending).
 - **MFA**: a custom role holding `analytics_financial.view` or `reports.export` requires MFA (sensitive permissions).
 - **Per-KPI requirement (Task 2)**: a catalog entry's `access` = any one of its `permissions` + its `fieldSet` + its `sets`; the KPI's
   scope is the union of the qualifying grants' TENANT / ORG_UNIT scopes (OWN, ASSIGNED, LEGAL_ENTITY cover no KPI). Operational KPIs:

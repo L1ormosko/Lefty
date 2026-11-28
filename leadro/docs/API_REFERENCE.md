@@ -3676,7 +3676,8 @@ own permissions. **Datasets** (`datasetKey` -> view / export permission, date co
 `createdAt`, 10 000), `customers` (`customers.view` / `customers.export`, `createdAt`, 5 000), `recovery_cases` (`recovery.view` /
 `leads.export`, `outcomeAt`, 10 000), `follow_up_tasks` (`follow_ups.view` / `leads.export`, `dueAt`, 10 000; the target must also be
 viewable), `training_records` (`training.view` / `employees.export`, `completedAt`, 10 000), `payments` (`finance_payments.view` /
-`financial_reports.export`, `createdAt`, 10 000), `ledger_entries` (`finance_ledger.view` / `finance_ledger.export`, `occurredAt`, 50 000).
+`financial_reports.export`, `createdAt`, 10 000), `ledger_entries` (`finance_ledger.view` / `finance_ledger.export`, `occurredAt`, 50 000; MATERIAL_COST entries and their reversals only
+where the caller's `materials.view` grant reveals `cost`, review P6-R1).
 **Scope**: only TENANT / ORG_UNIT / LEGAL_ENTITY grants of the dataset's view permission open rows (no OWN / ASSIGNED, no set-qualified
 grants), attributed as the owning module does (job unit, outcome's job, case / lead / customer / task unit, payment's job, ledger snapshot,
 training record's employee placement). **Columns** are gated by the owner's field sets: a requested column no grant reveals is dropped and
