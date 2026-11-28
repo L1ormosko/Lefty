@@ -6,7 +6,7 @@ export { listVisibleKpis } from "./catalog-view";
 export type { KpiCatalogEntryView } from "./catalog-view";
 export { resolveKpiAccess } from "./access";
 export type { KpiAccess } from "./access";
-export { withReportingTenant } from "./read-client";
+export { reportingRoleProblem, withReportingTenant } from "./read-client";
 export { kpiQuerySchema, kpiKeyParams, dashboardQuerySchema, dashboardIdParams } from "./schemas";
 export type { KpiQuery, DashboardQuery } from "./schemas";
 export { listDashboards, getDashboard } from "./dashboards";

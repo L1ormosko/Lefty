@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { computeKpi } from "@/server/analytics";
+import { computeKpi, reportingRoleProblem, withReportingTenant } from "@/server/analytics";
 import { withTenant } from "@/server/db";
 import { runReportQuery } from "@/server/reports";
 import { disconnect } from "../authz/fixtures";
@@ -143,5 +143,29 @@ describe("P6-R4 KPI org unit filter is not an existence oracle", () => {
     // An ancestor (State S) narrows to the covered units below it: the same figure, never more.
     const ancestor = await computeKpi(w.cityManagerA.actor, "completed_jobs", { from: "2026-05-01", to: "2026-05-31", period: "TOTAL", groupBy: "TENANT", orgUnitId: w.units.state });
     expect(ancestor.rows[0]).toMatchObject({ value: 3 });
+  });
+});
+
+describe("P6-R6 the reporting connection must enforce RLS", () => {
+  it("refuses a superuser or BYPASSRLS role and accepts the application role", () => {
+    expect(reportingRoleProblem({ rolsuper: true, rolbypassrls: false })).toMatch(/superuser/);
+    expect(reportingRoleProblem({ rolsuper: false, rolbypassrls: true })).toMatch(/BYPASSRLS/);
+    expect(reportingRoleProblem(undefined)).toMatch(/could not be read/);
+    expect(reportingRoleProblem({ rolsuper: false, rolbypassrls: false })).toBeNull();
+  });
+
+  it("verifies the replica role on the real connection and still reads, tenant-bound, after a URL change", async () => {
+    const previous = process.env.REPORTING_DATABASE_URL;
+    try {
+      process.env.REPORTING_DATABASE_URL = process.env.DATABASE_URL;
+      expect(await withReportingTenant(w.tenantId, (tx) => tx.job.count({ where: { id: jobIds[0] } }))).toBe(1);
+      // A different URL string for the same database: a new client, verified again.
+      process.env.REPORTING_DATABASE_URL = `${process.env.DATABASE_URL}?application_name=leadro_reporting`;
+      expect(await withReportingTenant(w.tenantId, (tx) => tx.job.count({ where: { id: jobIds[0] } }))).toBe(1);
+      expect(await withReportingTenant("some-other-tenant", (tx) => tx.job.count({ where: { id: jobIds[0] } }))).toBe(0);
+    } finally {
+      if (previous === undefined) delete process.env.REPORTING_DATABASE_URL;
+      else process.env.REPORTING_DATABASE_URL = previous;
+    }
   });
 });

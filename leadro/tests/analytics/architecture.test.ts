@@ -18,10 +18,14 @@ describe("src/server/analytics", () => {
     for (const source of sources) expect(source.text, source.name).not.toMatch(write);
   });
 
-  it("runs raw SQL only to make the read transaction read-only and bind the tenant", () => {
+  it("runs raw SQL only to make the read transaction read-only, bind the tenant and verify the replica role", () => {
     for (const source of sources) {
-      for (const match of source.text.matchAll(/\$(executeRaw|queryRaw)(Unsafe)?`([^`]*)`/g)) {
-        expect(["SET TRANSACTION READ ONLY", "SELECT set_config('app.tenant_id', ${tenantId}, true)"], source.name).toContain(match[3]);
+      // The optional `<...>` catches typed calls (`$queryRaw<Row[]>`...) too.
+      for (const match of source.text.matchAll(/\$(executeRaw|queryRaw)(Unsafe)?(<[^`]*?>)?`([^`]*)`/g)) {
+        expect(
+          ["SET TRANSACTION READ ONLY", "SELECT set_config('app.tenant_id', ${tenantId}, true)", "SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user"],
+          source.name,
+        ).toContain(match[4]);
       }
       expect(source.text, source.name).not.toMatch(/\$(executeRawUnsafe|queryRawUnsafe)/);
     }

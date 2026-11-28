@@ -21,7 +21,7 @@ before the fix. The regression tests are in `tests/phase6-hardening/phase6-revie
 | P6-R3 | Important | `src/server/ledger/entries.ts:39,65` (`listLedgerEntries`, `getLedgerEntry`; Phase 4) | Deferred (Phase 4 module, owner ruling) |
 | P6-R4 | Minor | `src/server/analytics/engine.ts:136` (`computeKpi` org unit filter) | Fixed |
 | P6-R5 | Minor | `src/server/reports/exports.ts:174-179` (count, then rows, READ COMMITTED) | Fixed |
-| P6-R6 | Minor | `src/server/analytics/read-client.ts:16-19,36-42` | Open |
+| P6-R6 | Minor | `src/server/analytics/read-client.ts:16-19,36-42` | Fixed |
 | P6-R7 | Minor | `src/server/analytics/lead-facts.ts:100-131` (recovery money KPIs) | Open |
 | P6-R8 | Minor | `src/server/reports/views.ts:139` (`listViews`, one `canInTx` per row) | Open |
 | P6-R9 | Minor | `src/server/analytics/engine.ts:66-79` (`subtreeOf`, quadratic) | Fixed |
