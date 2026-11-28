@@ -84,7 +84,7 @@ const confirmedRevenue: KpiFactLoader = async (context) =>
     await casesInRange(
       context,
       { id: true, outcomeAt: true, orgUnitId: true, currency: true, recoveredAmountMinor: true },
-      { status: { in: ["RECOVERED", "CLOSED"] }, recoveredAt: { not: null } },
+      { status: { in: ["RECOVERED", "CLOSED"] }, recoveredAt: { not: null }, recoveredAmountMinor: { not: null } },
     )
   ).map(
     (recoveryCase): KpiFact => ({
@@ -92,20 +92,20 @@ const confirmedRevenue: KpiFactLoader = async (context) =>
       at: recoveryCase.outcomeAt,
       orgUnitId: recoveryCase.orgUnitId,
       currency: recoveryCase.currency,
-      amountMinor: recoveryCase.recoveredAmountMinor ?? 0n,
+      amountMinor: recoveryCase.recoveredAmountMinor as bigint, // filtered on not null: a case without an amount is left out, never counted as 0
     }),
   );
 
 const estimatedValue: KpiFactLoader = async (context) =>
   (
-    await casesInRange(context, { id: true, outcomeAt: true, orgUnitId: true, currency: true, estimatedValueMinor: true }, { status: { notIn: DECIDED } })
+    await casesInRange(context, { id: true, outcomeAt: true, orgUnitId: true, currency: true, estimatedValueMinor: true }, { status: { notIn: DECIDED }, estimatedValueMinor: { not: null } })
   ).map(
     (recoveryCase): KpiFact => ({
       recordId: recoveryCase.id,
       at: recoveryCase.outcomeAt,
       orgUnitId: recoveryCase.orgUnitId,
       currency: recoveryCase.currency,
-      amountMinor: recoveryCase.estimatedValueMinor ?? 0n,
+      amountMinor: recoveryCase.estimatedValueMinor as bigint, // filtered on not null (review P6-R7)
     }),
   );
 

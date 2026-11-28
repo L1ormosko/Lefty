@@ -216,7 +216,7 @@ divides numerator records by the hours of a time base. Ledger KPIs count a REVER
 
 - **Status**: ACTIVE
 - **Definition**: CONFIRMED revenue of recovered cases (amounts recorded when the recovery was confirmed). Never mixed with estimates (spec 9.7).
-- **Formula**: sum(recoveredAmountMinor) per currency over cases with recoveredAt and status RECOVERED or CLOSED whose lost visit (outcomeAt) is in the period.
+- **Formula**: sum(recoveredAmountMinor) per currency over cases with recoveredAt, a recorded recoveredAmountMinor and status RECOVERED or CLOSED whose lost visit (outcomeAt) is in the period; cases without an amount are left out, never counted as 0.
 - **Unit**: MONEY
 - **Source records**: `LeadRecoveryCase`
 - **Time period**: COHORT_IN_PERIOD, anchored on LeadRecoveryCase.outcomeAt
@@ -230,7 +230,7 @@ divides numerator records by the hours of a time base. Ledger KPIs count a REVER
 
 - **Status**: ACTIVE
 - **Definition**: ESTIMATED value still open in recovery (the employee-entered or quoted estimate). An estimate, never revenue (spec 9.7).
-- **Formula**: sum(estimatedValueMinor) per currency over open cases (status not RECOVERED, NOT_RECOVERED or CLOSED) whose lost visit (outcomeAt) is in the period.
+- **Formula**: sum(estimatedValueMinor) per currency over open cases (status not RECOVERED, NOT_RECOVERED or CLOSED) with an estimatedValueMinor whose lost visit (outcomeAt) is in the period; cases without an estimate are left out.
 - **Unit**: MONEY (an ESTIMATE, labelled as such)
 - **Source records**: `LeadRecoveryCase`
 - **Time period**: COHORT_IN_PERIOD, anchored on LeadRecoveryCase.outcomeAt

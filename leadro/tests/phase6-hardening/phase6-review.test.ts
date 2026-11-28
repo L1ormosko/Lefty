@@ -146,6 +146,42 @@ describe("P6-R4 KPI org unit filter is not an existence oracle", () => {
   });
 });
 
+describe("P6-R7 recovery money KPIs leave out cases without an amount", () => {
+  beforeAll(async () => {
+    await withTenant(w.tenantId, async (tx) => {
+      let number = 900;
+      const recoveryCase = async (fields: Record<string, unknown>) => {
+        number += 1;
+        const outcome = await tx.jobOutcome.create({ data: { tenantId: w.tenantId, jobId: jobIds[1], visitNumber: number, outcome: "NOT_SOLD", lostReasonId: w.lostReasonId } });
+        await tx.leadRecoveryCase.create({
+          data: {
+            tenantId: w.tenantId,
+            number,
+            jobOutcomeId: outcome.id,
+            jobId: jobIds[1],
+            customerId: w.customerId,
+            orgUnitId: w.units.cityA,
+            outcomeAt: at("2026-07-10T15:00:00Z"),
+            presenceReason: "not_evaluated",
+            ...fields,
+          },
+        });
+      };
+      await recoveryCase({ status: "RECOVERED", recoveredAt: at("2026-07-20T15:00:00Z"), recoveredAmountMinor: 5000n });
+      await recoveryCase({ status: "RECOVERED", recoveredAt: at("2026-07-21T15:00:00Z") });
+      await recoveryCase({ status: "CONTACTING", estimatedValueMinor: 3000n });
+      await recoveryCase({ status: "CONTACTING" });
+    });
+  });
+
+  const july = { from: "2026-07-01", to: "2026-07-31", period: "TOTAL" as const, groupBy: "TENANT" as const };
+
+  it("counts only cases with a recorded or estimated amount", async () => {
+    expect((await computeKpi(w.ceo.actor, "recovery_confirmed_revenue", july)).rows).toEqual([expect.objectContaining({ currency: "USD", value: 5000n, sampleCount: 1 })]);
+    expect((await computeKpi(w.ceo.actor, "recovery_estimated_value", july)).rows).toEqual([expect.objectContaining({ currency: "USD", value: 3000n, sampleCount: 1 })]);
+  });
+});
+
 describe("P6-R6 the reporting connection must enforce RLS", () => {
   it("refuses a superuser or BYPASSRLS role and accepts the application role", () => {
     expect(reportingRoleProblem({ rolsuper: true, rolbypassrls: false })).toMatch(/superuser/);
