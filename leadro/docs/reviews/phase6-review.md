@@ -23,7 +23,7 @@ before the fix. The regression tests are in `tests/phase6-hardening/phase6-revie
 | P6-R5 | Minor | `src/server/reports/exports.ts:174-179` (count, then rows, READ COMMITTED) | Fixed |
 | P6-R6 | Minor | `src/server/analytics/read-client.ts:16-19,36-42` | Fixed |
 | P6-R7 | Minor | `src/server/analytics/lead-facts.ts:100-131` (recovery money KPIs) | Fixed |
-| P6-R8 | Minor | `src/server/reports/views.ts:139` (`listViews`, one `canInTx` per row) | Open |
+| P6-R8 | Minor | `src/server/reports/views.ts:139` (`listViews`, one `canInTx` per row) | Fixed |
 | P6-R9 | Minor | `src/server/analytics/engine.ts:66-79` (`subtreeOf`, quadratic) | Fixed |
 | P6-R10 | Minor | `src/server/analytics/dashboards.ts:175-205` + engine (per-KPI transactions, TS aggregation) | Deferred (measured, SQL aggregation) |
 | P6-R11 | Minor | `src/server/analytics/financial-facts.ts:36` (`outstanding_amount` 50,000-row cap over all entries) | Deferred (known, Task 3) |

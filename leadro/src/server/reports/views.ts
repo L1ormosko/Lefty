@@ -133,7 +133,12 @@ export async function listViews(actor: Actor, query: ListViewsQuery): Promise<Pa
     });
     const page = toPage(rows, query.limit);
     const data: SavedViewView[] = [];
-    for (const row of page.data) data.push(toView(row, row.ownerId === actor.userId || (await managesView(tx, actor, row))));
+    // "Manages" from the scope resolved above instead of one permission evaluation per row (review P6-R8): a tenant-level view
+    // needs a TENANT grant, a unit-scoped one a grant covering that unit (ids already expanded with descendants), as `managesView`.
+    const managedUnits = new Set(manageScope.orgUnitIds);
+    const manages = (row: Pick<SavedReportView, "scopeOrgUnitId">) =>
+      manageScope.tenantWide || (row.scopeOrgUnitId !== null && managedUnits.has(row.scopeOrgUnitId));
+    for (const row of page.data) data.push(toView(row, row.ownerId === actor.userId || manages(row)));
     return { data, page: page.page };
   });
 }
