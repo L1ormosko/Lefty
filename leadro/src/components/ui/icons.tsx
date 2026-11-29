@@ -101,5 +101,6 @@ export const ListIcon = glyph(<path d="M7 5.5h10M7 10h10M7 14.5h10M3.5 5.5h.01M3
 export const NoteIcon = glyph(<><path d="M4.5 3h11v9.5L12 16H4.5z" /><path d="M12 16v-3.5h3.5M7.5 7h5M7.5 10h3" /></>);
 export const CurrencyIcon = glyph(<><circle cx="10" cy="10" r="7.5" /><path d="M12.5 7.5c-.4-.9-1.4-1.5-2.5-1.5-1.4 0-2.5.8-2.5 2s1.1 1.6 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1.1 0-2.1-.6-2.5-1.5M10 4.5V6M10 14v1.5" /></>);
 export const SparkIcon = glyph(<path d="M10 2.5v4M10 13.5v4M2.5 10h4M13.5 10h4M5 5l2.5 2.5M12.5 12.5 15 15M15 5l-2.5 2.5M7.5 12.5 5 15" />);
-export const MenuIcon = glyph(<path d="M3 5.5h14M3 10h14M3 14.5h14" />);
+export const RefreshIcon = glyph(<><path d="M16 10a6 6 0 1 1-1.8-4.3" /><path d="M16 3.5v3.5h-3.5" /></>);
+export const MenuIcon =glyph(<path d="M3 5.5h14M3 10h14M3 14.5h14" />);
 export const CloseIcon = glyph(<path d="m5 5 10 10M15 5 5 15" />);

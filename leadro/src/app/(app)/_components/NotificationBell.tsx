@@ -30,7 +30,7 @@ export async function NotificationBell({ actor, t, locale, timeZone }: { actor: 
   return (
     <Menu
       triggerLabel={unread > 0 ? `${t("SHELL.NOTIFICATIONS")}, ${t("SHELL.UNREAD_COUNT", { count: unread })}` : t("SHELL.NOTIFICATIONS")}
-      triggerClassName={cx(buttonClass("ghost", "md"), "relative w-9 px-0")}
+      triggerClassName={cx(buttonClass("ghost", "md"), "relative w-9 !px-0")}
       trigger={
         <>
           <BellIcon width={18} height={18} />

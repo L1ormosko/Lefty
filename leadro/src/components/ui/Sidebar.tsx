@@ -52,7 +52,7 @@ function SidebarLink({ item }: { item: SidebarItem }) {
 export function Sidebar({ label, items, groups, header, footer }: SidebarProps) {
   const sections: SidebarGroup[] = (groups ?? [{ id: "main", items: items ?? [] }]).filter((group) => group.items.length > 0);
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-e border-line bg-surface">
+    <aside className="flex h-full w-64 shrink-0 flex-col bg-surface">
       {header ? <div className="px-4 pb-3 pt-5">{header}</div> : null}
       <nav aria-label={label} className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
         {sections.map((group) => (

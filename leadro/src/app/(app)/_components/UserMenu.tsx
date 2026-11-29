@@ -11,7 +11,7 @@ export function UserMenu({ identity, t }: { identity: OwnAccountSummary; t: Tran
   return (
     <Menu
       triggerLabel={t("SHELL.USER_MENU")}
-      triggerClassName={cx(buttonClass("ghost", "md"), "px-1.5 sm:pe-2.5")}
+      triggerClassName={cx(buttonClass("ghost", "md"), "!px-1.5 sm:!pe-2.5")}
       trigger={
         <>
           <Avatar name={identity.displayName} size="sm" />

@@ -35,12 +35,14 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       >
         {t("SHELL.SKIP_TO_CONTENT")}
       </a>
-      <div className="sticky top-0 hidden h-screen lg:block">{sidebar}</div>
+      <div className="hidden shrink-0 border-e border-line bg-surface lg:block">
+        <div className="sticky top-0 h-screen">{sidebar}</div>
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <TopNav
           start={
             <details className="relative lg:hidden">
-              <summary aria-label={t("SHELL.OPEN_MENU")} className={cx(buttonClass("ghost", "md"), "w-9 cursor-pointer list-none px-0")}>
+              <summary aria-label={t("SHELL.OPEN_MENU")} className={cx(buttonClass("ghost", "md"), "w-9 cursor-pointer list-none !px-0")}>
                 <MenuIcon width={18} height={18} />
               </summary>
               <div className="absolute start-0 z-30 mt-2 h-[32rem] overflow-hidden rounded-xl shadow-overlay">{sidebar}</div>
