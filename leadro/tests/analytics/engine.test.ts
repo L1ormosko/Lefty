@@ -211,9 +211,10 @@ describe("employee productivity (completed jobs per recorded shift hour)", () =>
 });
 
 describe("access", () => {
-  it("limits a city manager to their unit, and a requested unit outside it yields nothing", async () => {
+  it("limits a city manager to their unit, and a requested unit outside it is refused like an unknown one", async () => {
     expect(totalOf(await run(w.cityManagerA.actor, "completed_jobs"))).toBe(4);
-    expect((await run(w.cityManagerA.actor, "completed_jobs", { orgUnitId: w.units.cityB })).rows).toEqual([]);
+    // Review P6-R4: outside the coverage and unknown are the same 400 (no existence oracle).
+    await expect(run(w.cityManagerA.actor, "completed_jobs", { orgUnitId: w.units.cityB })).rejects.toMatchObject({ code: "VALIDATION_FAILED" });
     expect((await run(w.cityManagerB.actor, "cancellation_rate")).rows[0]).toMatchObject({ numerator: 1, denominator: 2 });
   });
 

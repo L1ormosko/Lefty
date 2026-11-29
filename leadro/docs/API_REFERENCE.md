@@ -3624,14 +3624,17 @@ Data is read through the reporting read client (a replica when `REPORTING_DATABA
 - **Query** (strict): `from`, `to` (`YYYY-MM-DD`, tenant-local dates, both included, at most 366 days; required unless the KPI's period
   semantics is `SNAPSHOT`, which ignores them), `period` (`DAY | WEEK | MONTH | TOTAL`, default `TOTAL`; weeks start Monday),
   `groupBy` (`TENANT | STATE | REGION | CITY | BRANCH`, default `TENANT`; rolls each record's unit up the current org tree),
-  `orgUnitId?` (that unit and its descendants, always inside the caller's scope; unknown unit `400`). More than 50,000 source records is
+  `orgUnitId?` (that unit and its descendants; some of it must lie inside the caller's coverage of THIS KPI, an ancestor narrows to the covered
+  units below it; unknown and wholly outside are the same
+  `400`, review P6-R4). More than 50,000 source records is
   `400` (narrow the range or scope).
 - **Response**: `200 { data: { key, status, unit, estimate, timeZone, from, to, period, groupBy, rows, drillDown, blockedReason? } }`.
   A row: `periodStart` (local date the bucket starts; null for SNAPSHOT), `orgUnitId` (the group unit; null at TENANT level, or when no
   unit on the path has the level), `breakdownId?` (lead source id, LEAD_SOURCE KPIs), `currency?` (MONEY: one row per currency, never
   summed across currencies), `value` (COUNT count; RATE / RATIO / PER_HOUR numerator / denominator, PER_HOUR's denominator in hours; DURATION median seconds; MONEY minor units as a
   decimal string; null when undefined), `numerator?`, `denominator?`, `sampleCount`, `recordIds` (up to 50 source record ids),
-  `recordIdsTruncated`. `drillDown { recordType, anchor, from, to, orgUnitId }` says which records the ids are and how to list them with
+  `recordIdsTruncated`, `suppressed?` (RATIO / PER_HOUR employee KPIs: `true` when the group has fewer than 3 distinct employees; then
+  `value` null, no numerator / denominator, `sampleCount` 0, no record ids; review P6-R2). `drillDown { recordType, anchor, from, to, orgUnitId }` says which records the ids are and how to list them with
   the owning module's API (under the caller's own permissions). `estimate: true` marks an estimate (recovery estimated value, spec 9.7).
   A `BLOCKED_ON_SPEC` KPI returns `rows: []`, `drillDown: null` and `blockedReason`, never a value (spec 28.4).
 
@@ -3673,7 +3676,8 @@ own permissions. **Datasets** (`datasetKey` -> view / export permission, date co
 `createdAt`, 10 000), `customers` (`customers.view` / `customers.export`, `createdAt`, 5 000), `recovery_cases` (`recovery.view` /
 `leads.export`, `outcomeAt`, 10 000), `follow_up_tasks` (`follow_ups.view` / `leads.export`, `dueAt`, 10 000; the target must also be
 viewable), `training_records` (`training.view` / `employees.export`, `completedAt`, 10 000), `payments` (`finance_payments.view` /
-`financial_reports.export`, `createdAt`, 10 000), `ledger_entries` (`finance_ledger.view` / `finance_ledger.export`, `occurredAt`, 50 000).
+`financial_reports.export`, `createdAt`, 10 000), `ledger_entries` (`finance_ledger.view` / `finance_ledger.export`, `occurredAt`, 50 000; MATERIAL_COST entries and their reversals only
+where the caller's `materials.view` grant reveals `cost`, review P6-R1).
 **Scope**: only TENANT / ORG_UNIT / LEGAL_ENTITY grants of the dataset's view permission open rows (no OWN / ASSIGNED, no set-qualified
 grants), attributed as the owning module does (job unit, outcome's job, case / lead / customer / task unit, payment's job, ledger snapshot,
 training record's employee placement). **Columns** are gated by the owner's field sets: a requested column no grant reveals is dropped and

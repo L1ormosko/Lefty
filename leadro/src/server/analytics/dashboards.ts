@@ -229,6 +229,9 @@ async function dashboardKpi(
   } catch (error) {
     // A grant revoked between the access check and the computation: hide it (the engine audited the denial).
     if (error instanceof ForbiddenError) return { ...base, hidden: true };
+    // The unit lies inside the family coverage (checked up front) but outside this KPI's narrower coverage (e.g. the materials
+    // cost set): nothing of this KPI is visible there, which is an empty result, not an error (review P6-R4).
+    if (error instanceof ValidationError && error.field === "orgUnitId") return { ...visible, sampleCount: 0, rows: [], drillDown: null };
     // Too many source records for this one KPI: say so on the KPI, keep the rest of the dashboard.
     if (error instanceof ValidationError) return { ...visible, error: { code: "VALIDATION_FAILED", message: error.message } };
     throw error;

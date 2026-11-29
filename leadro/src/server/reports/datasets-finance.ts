@@ -1,6 +1,6 @@
 import { LedgerEntryType, LedgerSource, PaymentMethod, PaymentOrigin, PaymentRecordStatus, type Prisma } from "@prisma/client";
-import { financeJobScopeColumns, ledgerEntryScopeColumns } from "@/server/ledger";
-import { columnsFrom, viaRelation, type ReportDataset } from "./dataset-types";
+import { financeJobScopeColumns, ledgerEntryScopeColumns, materialCostVisibilityWhere } from "@/server/ledger";
+import { columnsFrom, viaRelation, type ReportDataset, type ReportWhere } from "./dataset-types";
 
 /**
  * Financial datasets (spec 13.3, 22.2: financial reports are sensitive): payments and ledger entries. Neither owner has a
@@ -43,13 +43,18 @@ export const paymentsDataset: ReportDataset = {
   count: (tx, where) => tx.payment.count({ where: where as Prisma.PaymentWhereInput }),
 };
 
-/** Ledger entries attribute to the unit / legal entity snapshot taken at posting (an entry never moves). */
+/**
+ * Ledger entries attribute to the unit / legal entity snapshot taken at posting (an entry never moves). MATERIAL_COST entries
+ * and their reversals are material costs: they only come back where the runner's `materials.view` grant reveals the `cost` set
+ * (Phase 4 "reading any cost needs the cost set"; Phase 6 review P6-R1), for queries, saved views and exports alike.
+ */
 export const ledgerEntriesDataset: ReportDataset = {
   key: "ledger_entries",
   viewPermission: "finance_ledger.view",
   exportPermission: "finance_ledger.export",
   scopeColumns: ledgerEntryScopeColumns as ReportDataset["scopeColumns"],
   orgUnitFilter: (orgUnitIds) => ({ orgUnitId: { in: orgUnitIds } }),
+  accessGate: async (tx, actor, now) => (await materialCostVisibilityWhere(tx, actor, now)) as ReportWhere,
   dateColumn: "occurredAt",
   defaultSort: { column: "occurredAt", direction: "desc" },
   maxExportRows: 50_000,

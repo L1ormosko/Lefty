@@ -199,7 +199,8 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     key: "jobs_per_employee",
     family: "OPERATIONAL",
     unit: "RATIO",
-    definition: "Completed jobs per technician who led at least one of them. A group figure only: never listed or ranked per employee.",
+    definition:
+      "Completed jobs per technician who led at least one of them. A group figure only: never listed or ranked per employee; a group of fewer than 3 technicians is suppressed (no value).",
     formula: "count(jobs completed in the period with a LEAD assignee) / count(distinct LEAD assignees of those jobs), per group.",
     sourceRecords: ["Job", "JobAssignment", "OrganizationalAssignment"],
     period: { semantics: "EVENT_IN_PERIOD", anchor: "Job.completedAt" },
@@ -335,7 +336,7 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     family: "LEAD",
     unit: "MONEY",
     definition: "CONFIRMED revenue of recovered cases (amounts recorded when the recovery was confirmed). Never mixed with estimates (spec 9.7).",
-    formula: "sum(recoveredAmountMinor) per currency over cases with recoveredAt and status RECOVERED or CLOSED whose lost visit (outcomeAt) is in the period.",
+    formula: "sum(recoveredAmountMinor) per currency over cases with recoveredAt, a recorded recoveredAmountMinor and status RECOVERED or CLOSED whose lost visit (outcomeAt) is in the period; cases without an amount are left out, never counted as 0.",
     sourceRecords: ["LeadRecoveryCase"],
     period: { semantics: "COHORT_IN_PERIOD", anchor: "LeadRecoveryCase.outcomeAt" },
     orgLevels: ALL_LEVELS,
@@ -349,7 +350,7 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     unit: "MONEY",
     estimate: true,
     definition: "ESTIMATED value still open in recovery (the employee-entered or quoted estimate). An estimate, never revenue (spec 9.7).",
-    formula: "sum(estimatedValueMinor) per currency over open cases (status not RECOVERED, NOT_RECOVERED or CLOSED) whose lost visit (outcomeAt) is in the period.",
+    formula: "sum(estimatedValueMinor) per currency over open cases (status not RECOVERED, NOT_RECOVERED or CLOSED) with an estimatedValueMinor whose lost visit (outcomeAt) is in the period; cases without an estimate are left out.",
     sourceRecords: ["LeadRecoveryCase"],
     period: { semantics: "COHORT_IN_PERIOD", anchor: "LeadRecoveryCase.outcomeAt" },
     orgLevels: ALL_LEVELS,
@@ -377,7 +378,7 @@ export const KPI_CATALOG: readonly KpiDefinition[] = [
     family: "EXECUTIVE",
     unit: "PER_HOUR",
     definition:
-      "Completed jobs per RECORDED shift hour (no shift schedule is modelled, so the time base is the shifts employees actually clocked). A group figure for development use only: never listed or ranked per employee.",
+      "Completed jobs per RECORDED shift hour (no shift schedule is modelled, so the time base is the shifts employees actually clocked). A group figure for development use only: never listed or ranked per employee; a group of fewer than 3 employees (jobs and shifts together) is suppressed (no value).",
     formula:
       "count(jobs completed in the period with a LEAD assignee) / sum(endedAt - startedAt of ENDED shifts started in the period, in hours), per group. A shift counts wholly in the bucket it started in.",
     sourceRecords: ["Job", "JobAssignment", "Shift", "OrganizationalAssignment"],

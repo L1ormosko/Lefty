@@ -20,6 +20,9 @@ Public API (`index.ts`):
 - Reads (`finance_ledger.view`): `listLedgerEntries`, `getLedgerEntry`, `getJobBalance`, `getCustomerBalance`,
   `getLegalEntityBalance`, `listJobBalances`; `jobBalanceInTx` / `ledgerAmountsInTx` for other finance modules.
 - `loadFinanceJob`, `financeJobRef` (job's unit only: OWN / ASSIGNED scopes never reach finance), scope columns.
+- `materialCostVisibilityWhere(tx, subject, now)`: keeps MATERIAL_COST entries and their reversals only where the subject's
+  `materials.view` grant reveals the `cost` set (the report builder's `ledger_entries` dataset applies it, Phase 6 review P6-R1;
+  the ledger's own list does not yet, P6-R3 pending an owner ruling).
 
 Invariants:
 - Append-only (DB triggers reject UPDATE / DELETE / TRUNCATE); balances are never stored, always summed at read time.

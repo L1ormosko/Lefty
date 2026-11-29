@@ -10,7 +10,7 @@ import {
   type OrgTreeNode,
 } from "@/lib/kpi-aggregation";
 import { findKpi, type KpiDefinition, type KpiOrgLevel, type KpiUnit } from "@/lib/kpi-catalog";
-import { recordAuthzDenial } from "@/server/authz";
+import { recordAuthzDenial, type ResolvedScope } from "@/server/authz";
 import { ForbiddenError, NotFoundError, ValidationError, type Actor, type RequestContext } from "@/server/core";
 import { withTenant, type TenantTx } from "@/server/db";
 import { resolveKpiAccess } from "./access";
@@ -72,15 +72,24 @@ async function loadOrgTree(tx: TenantTx, tenantId: string): Promise<Map<string, 
 function subtreeOf(root: string, tree: ReadonlyMap<string, OrgTreeNode>): string[] {
   const children = new Map<string, string[]>();
   for (const [id, node] of tree) if (node.parentId) children.set(node.parentId, [...(children.get(node.parentId) ?? []), id]);
-  const result: string[] = [];
+  // A set, not `Array.includes`: linear in the number of units (review P6-R9).
+  const result = new Set<string>();
   const queue = [root];
   while (queue.length > 0) {
-    const id = queue.shift() as string;
-    if (result.includes(id)) continue;
-    result.push(id);
+    const id = queue.pop() as string;
+    if (result.has(id)) continue;
+    result.add(id);
     queue.push(...(children.get(id) ?? []));
   }
-  return result;
+  return [...result];
+}
+
+/** Whether a coverage reaches at least one of `unitIds` (a tenant-wide coverage reaches every existing unit). */
+function coversAnyOf(scope: ResolvedScope, unitIds: readonly string[]): boolean {
+  if (unitIds.length === 0) return false;
+  if (scope.tenantWide) return true;
+  const covered = new Set(scope.orgUnitIds);
+  return unitIds.some((id) => covered.has(id));
 }
 
 function validatePeriod(kpi: KpiDefinition, query: KpiQuery): { from: string; to: string } | null {
@@ -140,8 +149,12 @@ export async function computeKpi(actor: Actor, key: string, query: KpiQuery, ctx
     if (!loader) throw new NotFoundError({ message: "This KPI is defined but not computed yet." });
 
     const tree = await loadOrgTree(tx, actor.tenantId);
-    if (query.orgUnitId && !tree.has(query.orgUnitId)) throw new ValidationError({ message: "Unknown org unit.", field: "orgUnitId" });
-    const requestedUnitIds = query.orgUnitId ? subtreeOf(query.orgUnitId, tree) : null;
+    const requestedUnitIds = query.orgUnitId && tree.has(query.orgUnitId) ? subtreeOf(query.orgUnitId, tree) : null;
+    // One answer for "does not exist" and "nothing of it is in your coverage of this KPI" (review P6-R4, like the dashboards): a
+    // KPI request never confirms that a unit the viewer cannot see exists. An ancestor of the viewer's units still narrows to them.
+    if (query.orgUnitId && !coversAnyOf(access.scope, requestedUnitIds ?? [])) {
+      throw new ValidationError({ message: "Unknown org unit.", field: "orgUnitId" });
+    }
     const range = dates ? localDateRange(dates.from, dates.to, timeZone) : null;
 
     const context = buildComputeContext({ tx, tenantId: actor.tenantId, scope: access.scope, requestedUnitIds, range, now });

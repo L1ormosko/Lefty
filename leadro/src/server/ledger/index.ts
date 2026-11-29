@@ -4,6 +4,7 @@ export { ledgerKeys, paymentKeys } from "./keys";
 export { onLedgerCorrection, publishLedgerCorrection, resetLedgerCorrectionHandlers } from "./correction-events";
 export type { LedgerCorrectionEvent, LedgerCorrectionHandler } from "./correction-events";
 export { financeJobRef, financeJobScopeColumns, ledgerEntryScopeColumns, loadFinanceJob } from "./job-ref";
+export { materialCostVisibilityWhere } from "./cost-visibility";
 export type { FinanceJob } from "./job-ref";
 export { getCustomerBalance, getJobBalance, getLegalEntityBalance, jobBalanceInTx, ledgerAmountsInTx, listJobBalances } from "./balances";
 export type { JobBalanceView, ScopedBalanceView } from "./balances";

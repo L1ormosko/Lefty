@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MIN_EMPLOYEES_PER_GROUP,
   MAX_DRILL_DOWN_IDS,
   aggregateFacts,
   localDateRange,
@@ -90,8 +91,21 @@ describe("aggregateFacts", () => {
   });
 
   it("divides by distinct contributors for a ratio", () => {
-    const facts = [fact("a", { contributorId: "e1" }), fact("b", { contributorId: "e1" }), fact("c", { contributorId: "e2" })];
-    expect(aggregateFacts(facts, "RATIO", flat)[0]).toMatchObject({ value: 1.5, numerator: 3, denominator: 2 });
+    const facts = [fact("a", { contributorId: "e1" }), fact("b", { contributorId: "e1" }), fact("c", { contributorId: "e2" }), fact("d", { contributorId: "e3" })];
+    expect(aggregateFacts(facts, "RATIO", flat)[0]).toMatchObject({ value: 4 / 3, numerator: 4, denominator: 3 });
+  });
+
+  it("suppresses employee-unit groups of fewer than MIN_EMPLOYEES_PER_GROUP people (review P6-R2)", () => {
+    expect(MIN_EMPLOYEES_PER_GROUP).toBe(3);
+    const two = [fact("a", { contributorId: "e1" }), fact("b", { contributorId: "e1" }), fact("c", { contributorId: "e2" })];
+    const ratio = aggregateFacts(two, "RATIO", flat)[0];
+    expect(ratio).toMatchObject({ value: null, sampleCount: 0, recordIds: [], recordIdsTruncated: false, suppressed: true });
+    expect(ratio).not.toHaveProperty("numerator");
+    const perHour = aggregateFacts([fact("job1", { contributorId: "e1" }), fact("shift1", { hours: 8, contributorId: "e1" })], "PER_HOUR", flat)[0];
+    expect(perHour).toMatchObject({ value: null, suppressed: true });
+    expect(perHour).not.toHaveProperty("denominator");
+    // Other units never carry contributors and are never suppressed.
+    expect(aggregateFacts([fact("a")], "COUNT", flat)[0]).not.toHaveProperty("suppressed");
   });
 
   it("divides numerator records by the hours of the time base, listing only the numerator records", () => {

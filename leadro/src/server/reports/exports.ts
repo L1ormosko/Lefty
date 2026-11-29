@@ -166,7 +166,10 @@ export async function exportReport(actor: Actor, ctx: RequestContext, input: Run
       await tx.$queryRaw`SELECT set_config('statement_timeout', ${String(EXPORT_STATEMENT_TIMEOUT_MS)}, true)`;
       const rowCount = await dataset.count(tx, prepared.where);
       if (rowCount > dataset.maxExportRows) return { kind: "refused", rowCount };
-      const rows = await dataset.findMany(tx, { where: prepared.where, select: prepared.select, orderBy: prepared.orderBy, take: dataset.maxExportRows });
+      // One row more than the cap: rows committed between the count and this read (READ COMMITTED) must turn the export into a
+      // refusal, never into a file silently cut at the cap (review P6-R5).
+      const rows = await dataset.findMany(tx, { where: prepared.where, select: prepared.select, orderBy: prepared.orderBy, take: dataset.maxExportRows + 1 });
+      if (rows.length > dataset.maxExportRows) return { kind: "refused", rowCount: Math.max(rowCount, rows.length) };
       const tenant = await tx.tenant.findUniqueOrThrow({ where: { id: actor.tenantId }, select: { defaultTimeZone: true } });
       return { kind: "rows", rows: rows as Array<Record<string, unknown>>, zone: tenant.defaultTimeZone };
     });
