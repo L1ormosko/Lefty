@@ -165,3 +165,7 @@ sum of their KPIs. `EXPLAIN ANALYZE` of the 21,000-row charged-revenue selection
 `(tenantId, legalEntityId, occurredAt)` / `(tenantId, type, occurredAt)` is used; the reversal sub-plan hashes the reversed
 entries), so most of the time is row transfer and aggregation in Node. Nothing here is a production target: no replica, no
 connection pool tuning, one process.
+
+Re-runs at 5,000 jobs after the fixes: dashboards 0.9-2.1 s, single KPIs within the ranges above. One run while another agent's test
+suite shared the PostgreSQL server gave 10.6 s for the executive dashboard and 3.2 s for `charged_revenue`: timings on this shared host
+are noisy, which is one more reason they are recorded as observations, not targets.
