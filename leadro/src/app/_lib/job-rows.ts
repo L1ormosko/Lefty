@@ -85,18 +85,25 @@ async function loadCustomers(actor: Actor, ids: string[]): Promise<Map<string, C
  * a larger company gets a search-driven picker later). Hidden names are simply absent.
  */
 export async function loadEmployeeNames(actor: Actor): Promise<Map<string, string>> {
+  return (await loadPeopleNames(actor)).byEmployee;
+}
+
+/** The same names keyed by employee id and by user id (trails name the USER who acted). */
+export async function loadPeopleNames(actor: Actor): Promise<{ byEmployee: Map<string, string>; byUser: Map<string, string> }> {
+  const byEmployee = new Map<string, string>();
+  const byUser = new Map<string, string>();
   try {
     const page = await listEmployees(actor, { limit: 200, status: "ACTIVE" });
-    const names = new Map<string, string>();
     for (const row of page.data) {
-      const first = asString(row.firstName);
-      const last = asString(row.lastName);
-      if (first || last) names.set(String(row.id), [first, last].filter(Boolean).join(" "));
+      const name = [asString(row.firstName), asString(row.lastName)].filter(Boolean).join(" ");
+      if (!name) continue;
+      byEmployee.set(String(row.id), name);
+      if (asString(row.userId)) byUser.set(String(row.userId), name);
     }
-    return names;
   } catch {
-    return new Map();
+    // No employees.view: names stay unknown and the screens say so.
   }
+  return { byEmployee, byUser };
 }
 
 /** Turns service job rows into screen rows, resolving customer names / addresses and assignee names. */

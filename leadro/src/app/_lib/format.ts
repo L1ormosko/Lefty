@@ -36,6 +36,11 @@ export function formatShortDate(value: Date | string, locale: string, timeZone: 
   return new Intl.DateTimeFormat(asLocale(locale), { weekday: "short", month: "short", day: "numeric", timeZone }).format(new Date(value));
 }
 
+/** "Nov 30, 9:05 AM" (timelines). */
+export function formatDateTimeShort(value: Date | string, locale: string, timeZone: string): string {
+  return new Intl.DateTimeFormat(asLocale(locale), { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone }).format(new Date(value));
+}
+
 /** "Monday, November 30" (page eyebrows). */
 export function formatLongDate(value: Date | string, locale: string, timeZone: string): string {
   return new Intl.DateTimeFormat(asLocale(locale), { weekday: "long", month: "long", day: "numeric", timeZone }).format(new Date(value));
