@@ -18,6 +18,9 @@ clear, friendly and pleasant to look at on the other.
 - **Accessible.** WCAG AA contrast, keyboard, focus, screen-reader labels (already in components/ui).
 - **No new business logic in the UI.** Screens call the existing `/api/v1` services / server functions.
 
+## Status
+- Step 1 (pilot) built: see docs/DECISIONS.md "UI pilot" and the screenshots in `docs/ui-pilot/` (EN + HE). Demo data: `npm run seed:demo`.
+
 ## Order of work
 1. **Pilot (look & feel for owner approval):** refreshed design tokens + components, app shell
    (sidebar, top bar, search, notifications), Manager Home, Jobs list + job drawer, Dispatch board,

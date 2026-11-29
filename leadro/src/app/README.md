@@ -7,7 +7,11 @@ Thin UI layer over the server modules (spec §5, §16, §22, §24). No business 
   Each has a `page.tsx` (server, translates), a small client form, and `actions.ts` (server action -> one auth service call).
 - `(app)/` — signed-in workspace. `layout.tsx` gates on the session (no session -> `/login`, MFA pending -> `/login/mfa`),
   builds the sidebar from `navigation.ts` (permission-filtered on the server), top bar (language, notifications, user menu).
-  `account/sessions`, `account/security` are the self-service pages.
+  `account/sessions`, `account/security` are the self-service pages. UI pilot: `/` (manager Home), `/jobs` (list + `?job=` drawer),
+  `/dispatch` (board + recommendation panel); shared job pieces in `(app)/_components/job-detail`, `(app)/_lib/job-detail.ts`.
+- `(tech)/tech` — the technician field app (own mobile layout, bottom navigation): Today, My jobs, job screen with step buttons, Account.
+  Actions in `(tech)/tech/actions.ts` (shift, on the way, arrived, start work, finish visit, note).
+- `_lib/job-rows.ts` (screen read model of a job), `_lib/format.ts` (dates, money, ranges in the viewer's zone), `_components/JobBadges.tsx`.
 - `_lib/page-context.ts` — `getPageContext()`: actor, MFA-pending flag, locale, direction, time zone and translator (cached per request).
 - `_actions/` — actions shared by several screens: `locale`, `mfa`, `session` (logout, revoke).
 - `api/v1/` — JSON API (see docs/API_CONVENTIONS.md).
