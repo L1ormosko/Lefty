@@ -5,12 +5,24 @@ import { withTenant } from "@/server/db";
 
 /**
  * One entry of the workspace navigation (§5). This file is the single place that says which
- * screens exist in the sidebar and what each one requires.
+ * screens exist in the sidebar, which section they belong to and what each one requires.
  */
+export type NavigationGroupId = "main" | "operations" | "field" | "administration";
+
+/** Sidebar sections, in order, with their heading (the first one has none). */
+export const NAVIGATION_GROUPS: ReadonlyArray<{ id: NavigationGroupId; labelKey?: MessageKey }> = [
+  { id: "main" },
+  { id: "operations", labelKey: "NAV.OPERATIONS" },
+  { id: "field", labelKey: "NAV.FIELD_WORK" },
+  { id: "administration", labelKey: "NAV.ADMINISTRATION" },
+];
+
 export interface NavigationItem {
   id: string;
   labelKey: MessageKey;
   href: string;
+  /** The sidebar section (workspace) the link belongs to. */
+  group: NavigationGroupId;
   /** Catalog permission (`module.action`) needed to see the item; omitted = every signed-in user. */
   permission?: string;
   /**
@@ -18,6 +30,13 @@ export interface NavigationItem {
    * non-OWN `<module>.view` scope or the module's administrative permission.
    */
   adminModule?: { module: string; adminPermission: string; /** The screen shows tenant-level records, so only a TENANT-scoped grant is useful. */ tenantLevel?: boolean };
+  /**
+   * Office workspace screens (jobs list, dispatch board): visible with the permission over a unit or wider (TENANT,
+   * LEGAL_ENTITY, ORG_UNIT). A Technician holds `jobs.view` over ASSIGNED jobs only; their screen is the field app.
+   */
+  unitScopedPermission?: string;
+  /** Field app: visible to people with an employee record who may record their own shift. */
+  fieldWorker?: boolean;
   /**
    * False while the destination page does not exist yet. Such items are defined here so their
    * permission rule is settled and tested, but they are never shown: a link to a 404 is worse
@@ -27,18 +46,32 @@ export interface NavigationItem {
 }
 
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
-  { id: "overview", labelKey: "NAV.OVERVIEW", href: "/", isAvailable: true },
+  { id: "overview", labelKey: "NAV.HOME", href: "/", group: "main", isAvailable: true },
+  // UI pilot (docs/PLAN-ui.md step 1): the office workspace and the technician's field app.
+  { id: "jobs", labelKey: "NAV.JOBS", href: "/jobs", group: "operations", unitScopedPermission: "jobs.view", isAvailable: true },
+  { id: "dispatch", labelKey: "NAV.DISPATCH_BOARD", href: "/dispatch", group: "operations", unitScopedPermission: "dispatch.view", isAvailable: true },
+  { id: "my-day", labelKey: "NAV.MY_DAY", href: "/tech", group: "field", fieldWorker: true, isAvailable: true },
   // Administration screens (Task 8). Their visibility is scope-aware (see `canSeeAdminModule`): a
   // Technician holds employees.view / localization.view over their OWN record only, which must not
   // surface the employee directory or the translation editor.
-  { id: "company", labelKey: "NAV.COMPANY_OVERVIEW", href: "/admin/company", adminModule: { module: "company_settings", adminPermission: "company_settings.configure", tenantLevel: true }, isAvailable: true },
-  { id: "organization", labelKey: "NAV.ORGANIZATION", href: "/admin/organization", adminModule: { module: "organization", adminPermission: "organization.manage" }, isAvailable: true },
-  { id: "employees", labelKey: "NAV.EMPLOYEES", href: "/admin/employees", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
-  { id: "users", labelKey: "NAV.USERS", href: "/admin/users", adminModule: { module: "users", adminPermission: "users.manage" }, isAvailable: true },
-  { id: "roles", labelKey: "NAV.ROLES_AND_ACCESS", href: "/admin/roles", adminModule: { module: "permissions", adminPermission: "permissions.manage" }, isAvailable: true },
-  { id: "audit", labelKey: "NAV.AUDIT_LOG", href: "/admin/audit", permission: "audit.view", isAvailable: false },
-  { id: "localization", labelKey: "NAV.LOCALIZATION", href: "/admin/localization", adminModule: { module: "localization", adminPermission: "localization.configure", tenantLevel: true }, isAvailable: true },
+  { id: "company", labelKey: "NAV.COMPANY_OVERVIEW", href: "/admin/company", group: "administration", adminModule: { module: "company_settings", adminPermission: "company_settings.configure", tenantLevel: true }, isAvailable: true },
+  { id: "organization", labelKey: "NAV.ORGANIZATION", href: "/admin/organization", group: "administration", adminModule: { module: "organization", adminPermission: "organization.manage" }, isAvailable: true },
+  { id: "employees", labelKey: "NAV.EMPLOYEES", href: "/admin/employees", group: "administration", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
+  { id: "users", labelKey: "NAV.USERS", href: "/admin/users", group: "administration", adminModule: { module: "users", adminPermission: "users.manage" }, isAvailable: true },
+  { id: "roles", labelKey: "NAV.ROLES_AND_ACCESS", href: "/admin/roles", group: "administration", adminModule: { module: "permissions", adminPermission: "permissions.manage" }, isAvailable: true },
+  { id: "audit", labelKey: "NAV.AUDIT_LOG", href: "/admin/audit", group: "administration", permission: "audit.view", isAvailable: false },
+  { id: "localization", labelKey: "NAV.LOCALIZATION", href: "/admin/localization", group: "administration", adminModule: { module: "localization", adminPermission: "localization.configure", tenantLevel: true }, isAvailable: true },
 ];
+
+/**
+ * Whether the actor holds `permission` over a unit or wider (TENANT, LEGAL_ENTITY or ORG_UNIT scope).
+ * OWN is the person's own record; ASSIGNED is "records assigned to me" (jobs, leads): neither makes a
+ * directory, an office list or a board worth showing. Re-read on every call (§25.5).
+ */
+export async function holdsUnitScope(actor: Actor, permission: string): Promise<boolean> {
+  const scope = await withTenant(actor.tenantId, (tx) => resolveScope(tx, actor, permission));
+  return scope.parts.some((part) => part.type === "TENANT" || part.type === "LEGAL_ENTITY" || part.type === "ORG_UNIT");
+}
 
 /**
  * Whether an administration module belongs in this actor's navigation: they hold `<module>.view`
@@ -50,15 +83,19 @@ export async function canSeeAdminModule(actor: Actor, module: string, adminPermi
   // Tenant-level screens (company profile, translations) reject unit-scoped grants in their
   // services, so a unit-scoped `view` must not surface the link (it would lead to access denied).
   if (tenantLevel) return (await can(actor, `${module}.view`, {})).allowed;
-  const scope = await withTenant(actor.tenantId, (tx) => resolveScope(tx, actor, `${module}.view`));
-  // OWN is the person's own record; ASSIGNED is "records assigned to me" (jobs, leads) and means
-  // nothing for administration data. Neither makes a directory or an editor worth showing.
-  if (scope.parts.some((part) => part.type === "TENANT" || part.type === "LEGAL_ENTITY" || part.type === "ORG_UNIT")) return true;
+  if (await holdsUnitScope(actor, `${module}.view`)) return true;
   return (await can(actor, adminPermission)).allowed;
+}
+
+/** The field app is for people who work jobs: an employee record and the right to record their own shift. */
+export async function isFieldWorker(actor: Actor): Promise<boolean> {
+  return actor.employeeId !== null && (await can(actor, "shifts.create")).allowed;
 }
 
 async function isVisible(actor: Actor, item: NavigationItem): Promise<boolean> {
   if (item.adminModule) return canSeeAdminModule(actor, item.adminModule.module, item.adminModule.adminPermission, item.adminModule.tenantLevel);
+  if (item.unitScopedPermission) return holdsUnitScope(actor, item.unitScopedPermission);
+  if (item.fieldWorker) return isFieldWorker(actor);
   return !item.permission || (await can(actor, item.permission)).allowed;
 }
 

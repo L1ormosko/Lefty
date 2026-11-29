@@ -11,6 +11,8 @@ test("the CEO signs in with MFA, sees every admin screen and the whole employee 
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(await navigationPaths(page)).toEqual([
     "/",
+    "/jobs",
+    "/dispatch",
     "/admin/company",
     "/admin/organization",
     "/admin/employees",

@@ -1,38 +1,43 @@
-import { UserProfileCard, buttonClasses, focusRing } from "@/components/ui";
+import { Avatar, ChevronDownIcon, LogOutIcon, Menu, MenuItem, ShieldIcon, UserProfileCard, UsersIcon, buttonClass, cx } from "@/components/ui";
 import type { TranslateFn } from "@/lib/i18n";
-import { logoutAction } from "../../_actions/session";
 import type { OwnAccountSummary } from "@/server/users";
+import { logoutAction } from "../../_actions/session";
 
 /**
  * Account menu: who you are, your sessions, security settings, sign out. A native `<details>`
- * keeps it keyboard accessible (Enter/Space on the summary) without any client script.
+ * (the shared `Menu`) keeps it keyboard accessible without any client script.
  */
 export function UserMenu({ identity, t }: { identity: OwnAccountSummary; t: TranslateFn }) {
-  const linkClasses = `block rounded px-3 py-2 text-sm text-start hover:bg-neutral-soft ${focusRing}`;
   return (
-    <details className="relative">
-      <summary
-        className={`flex cursor-pointer list-none items-center gap-2 rounded border border-line-strong bg-surface px-3 py-1.5 text-sm ${focusRing}`}
-      >
-        <span className="max-w-40 truncate">{identity.displayName}</span>
-        <span className="sr-only">{t("SHELL.USER_MENU")}</span>
-      </summary>
-      <div className="absolute end-0 z-20 mt-2 w-72 space-y-2 rounded border border-line bg-surface p-2 shadow-overlay">
-        <UserProfileCard name={identity.displayName} email={identity.email} subtitle={identity.tenantName} />
-        <nav aria-label={t("SHELL.USER_MENU")}>
-          <a href="/account/sessions" className={linkClasses}>
-            {t("ACCOUNT.SESSIONS_TITLE")}
-          </a>
-          <a href="/account/security" className={linkClasses}>
-            {t("ACCOUNT.SECURITY_TITLE")}
-          </a>
-        </nav>
-        <form action={logoutAction}>
-          <button type="submit" className={`${buttonClasses.secondary} w-full`}>
-            {t("AUTH.SIGN_OUT")}
-          </button>
-        </form>
-      </div>
-    </details>
+    <Menu
+      triggerLabel={t("SHELL.USER_MENU")}
+      triggerClassName={cx(buttonClass("ghost", "md"), "px-1.5 sm:pe-2.5")}
+      trigger={
+        <>
+          <Avatar name={identity.displayName} size="sm" />
+          <span className="hidden max-w-40 truncate text-sm font-medium text-ink sm:inline">{identity.displayName}</span>
+          <ChevronDownIcon className="hidden text-ink-subtle sm:inline" />
+        </>
+      }
+      panelClassName="w-72"
+    >
+      <p className="px-3 pt-1 text-xs text-ink-muted">{t("SHELL.SIGNED_IN_AS")}</p>
+      <UserProfileCard name={identity.displayName} email={identity.email} subtitle={identity.tenantName} />
+      <div className="my-1 border-t border-line" />
+      <nav aria-label={t("SHELL.USER_MENU")}>
+        <MenuItem href="/account/sessions" icon={<UsersIcon />}>
+          {t("ACCOUNT.SESSIONS_TITLE")}
+        </MenuItem>
+        <MenuItem href="/account/security" icon={<ShieldIcon />}>
+          {t("ACCOUNT.SECURITY_TITLE")}
+        </MenuItem>
+      </nav>
+      <div className="my-1 border-t border-line" />
+      <form action={logoutAction}>
+        <MenuItem type="submit" icon={<LogOutIcon className="rtl:-scale-x-100" />}>
+          {t("AUTH.SIGN_OUT")}
+        </MenuItem>
+      </form>
+    </Menu>
   );
 }

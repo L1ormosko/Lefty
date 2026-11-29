@@ -1656,6 +1656,16 @@
     "EXPORT_BATCH.STATUS.FAILED": "Fallida",
     "EXPORT_BATCH.STATUS.CANCELLED": "Cancelada",
     "EXPORT_BATCH.PAYROLL_NOTICE": "Solo datos de tiempo y asistencia (turnos, horas aprobadas, trabajos). LEADRO no calcula salarios, impuestos, horas extra ni deducciones y no es un sistema de nómina.",
-    "EXPORT_BATCH.ACCOUNTING_NOTICE": "Requiere revisión por profesionales financieros calificados."
+    "EXPORT_BATCH.ACCOUNTING_NOTICE": "Requiere revisión por profesionales financieros calificados.",
+    "NAV.HOME": "Inicio",
+    "NAV.FIELD_WORK": "Trabajo de campo",
+    "NAV.MY_DAY": "Mi día",
+    "SHELL.SEARCH_LABEL": "Buscar trabajos",
+    "SHELL.SEARCH_PLACEHOLDER": "Buscar trabajos por título o número…",
+    "SHELL.OPEN_MENU": "Abrir navegación",
+    "SHELL.UNREAD_COUNT": "{count} sin leer",
+    "SHELL.NOTIFICATIONS_EMPTY": "Está al día. Las notificaciones nuevas aparecerán aquí.",
+    "SHELL.NOTIFICATIONS_UNAVAILABLE": "No se pudieron cargar las notificaciones en este momento.",
+    "SHELL.SIGNED_IN_AS": "Sesión iniciada como"
   }
 }

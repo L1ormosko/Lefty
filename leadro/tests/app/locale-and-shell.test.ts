@@ -7,6 +7,7 @@ import { getFakeCookie, redirectOf, resetFakeRequest, setFakeCookie, setFakeHead
 vi.mock("next/headers", async () => (await import("./next-fakes")).headersModule);
 vi.mock("next/navigation", async () => (await import("./next-fakes")).navigationModule);
 vi.mock("next/cache", async () => (await import("./next-fakes")).cacheModule);
+vi.mock("next/font/google", async () => (await import("./next-fakes")).fontModule);
 
 import RootLayout from "@/app/layout";
 import { changeLocaleAction } from "@/app/_actions/locale";
@@ -110,8 +111,8 @@ describe("navigation from permissions", () => {
     const technician = ids(await getNavigation(world.techA1.actor, everyItemAvailable));
     const ceo = ids(await getNavigation(world.ceo.actor, everyItemAvailable));
 
-    expect(technician).toEqual(["overview"]);
-    expect(ceo).toEqual(everyItemAvailable.map((item) => item.id));
+    expect(technician).toEqual(["overview", "my-day"]);
+    expect(ceo).toEqual(everyItemAvailable.filter((item) => !item.fieldWorker).map((item) => item.id));
   });
 
   it("shows only what the granted permissions allow in between (HR sees employees, not audit)", async () => {

@@ -32,7 +32,7 @@ export function LanguageSwitcher({ label, currentLocale, options }: LanguageSwit
         value={currentLocale}
         options={options}
         disabled={isPending}
-        className="w-auto py-1"
+        className="h-9 w-auto py-1"
         onChange={(event) => {
           const locale = event.target.value;
           startTransition(async () => {

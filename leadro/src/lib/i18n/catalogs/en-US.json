@@ -1656,6 +1656,16 @@
     "EXPORT_BATCH.STATUS.FAILED": "Failed",
     "EXPORT_BATCH.STATUS.CANCELLED": "Cancelled",
     "EXPORT_BATCH.PAYROLL_NOTICE": "Time and attendance facts only (shifts, approved hours, jobs). LEADRO does not calculate wages, taxes, overtime or deductions and is not a payroll system.",
-    "EXPORT_BATCH.ACCOUNTING_NOTICE": "Requires review by qualified finance professionals."
+    "EXPORT_BATCH.ACCOUNTING_NOTICE": "Requires review by qualified finance professionals.",
+    "NAV.HOME": "Home",
+    "NAV.FIELD_WORK": "Field work",
+    "NAV.MY_DAY": "My day",
+    "SHELL.SEARCH_LABEL": "Search jobs",
+    "SHELL.SEARCH_PLACEHOLDER": "Search jobs by title or number…",
+    "SHELL.OPEN_MENU": "Open navigation",
+    "SHELL.UNREAD_COUNT": "{count} unread",
+    "SHELL.NOTIFICATIONS_EMPTY": "You're all caught up. New notifications will appear here.",
+    "SHELL.NOTIFICATIONS_UNAVAILABLE": "Notifications could not be loaded right now.",
+    "SHELL.SIGNED_IN_AS": "Signed in as"
   }
 }
