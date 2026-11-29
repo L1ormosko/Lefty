@@ -87,7 +87,7 @@ export default async function DispatchPage({ searchParams }: { searchParams: Pro
           {board.unassigned.slice(0, 8).map((job) => (
             <li key={job.id} className="flex items-start gap-2 border-b border-line px-5 py-2.5 text-sm">
               <span className="mt-0.5 rounded-md bg-warning-soft px-1.5 text-xs font-semibold text-warning" dir="ltr">#{job.number}</span>
-              <span className="min-w-0 truncate text-ink"><bdi>{addressLine(job.address) ?? t("ADMIN.HIDDEN_FIELD")}</bdi></span>
+              <span dir="auto" className="min-w-0 truncate text-ink rtl:text-right">{addressLine(job.address) ?? t("ADMIN.HIDDEN_FIELD")}</span>
             </li>
           ))}
         </ul>

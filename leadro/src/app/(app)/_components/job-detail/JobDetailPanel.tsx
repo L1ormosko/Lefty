@@ -59,7 +59,7 @@ export function JobDetailPanel({ detail, t, locale, timeZone }: { detail: JobDet
             <p className="text-ink-muted">
               {[job.address.city, job.address.region, job.address.postalCode].filter(Boolean).join(", ")}
             </p>
-            {job.address.accessInstructions ? <p className="mt-1 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">{job.address.accessInstructions}</p> : null}
+            {job.address.accessInstructions ? <p dir="auto" className="rtl:text-right mt-1 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">{job.address.accessInstructions}</p> : null}
             <a className="mt-1 inline-block text-sm text-brand-700 hover:underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressQuery(job.address))}`} target="_blank" rel="noreferrer">
               {t("JOBS.OPEN_IN_MAPS")}
             </a>

@@ -32,7 +32,8 @@ const clamp = (value: number) => Math.min(Math.max(value, 0), 100);
  * words in its accessible name), a red ring when the technician is late. Selecting a block opens it on the board.
  */
 export function TechnicianTimeline({ lanes, t, locale, timeZone, hrefOf, now }: { lanes: TechnicianLane[]; t: TranslateFn; locale: string; timeZone: string; hrefOf: (jobId: string) => string; now: Date }) {
-  const hours = Array.from({ length: SPAN / 2 + 1 }, (_, index) => FIRST_HOUR + index * 2);
+  // Labels every two hours; the closing hour is the track's edge and gets no label (it would overflow).
+  const hours = Array.from({ length: SPAN / 2 }, (_, index) => FIRST_HOUR + index * 2);
   const nowOffset = ((localHours(now, timeZone) - FIRST_HOUR) / SPAN) * 100;
   return (
     <Card title={t("DISPATCH_BOARD.TECHNICIANS_TODAY")} description={t("DISPATCH_BOARD.TECHNICIANS_TODAY_HINT")} flush>
@@ -82,7 +83,7 @@ export function TechnicianTimeline({ lanes, t, locale, timeZone, hrefOf, now }: 
                           style={{ insetInlineStart: `${from}%`, width: `${Math.max(to - from, 6)}%` }}
                         >
                           <span className="block truncate font-semibold tabular-nums">{formatClock(start, locale, timeZone)}</span>
-                          <span className="block truncate">{job.title}</span>
+                          <span dir="auto" className="block truncate rtl:text-right">{job.title}</span>
                         </a>
                       );
                     })}
