@@ -18,7 +18,7 @@ before the fix. The regression tests are in `tests/phase6-hardening/phase6-revie
 |---|---|---|---|
 | P6-R1 | Important | `src/server/reports/datasets-finance.ts:47` (`ledgerEntriesDataset`) | Fixed |
 | P6-R2 | Important | `src/lib/kpi-aggregation.ts:159-176` (`reduceGroup` RATIO / PER_HOUR), `src/server/analytics/productivity-facts.ts:17` | Fixed |
-| P6-R3 | Important | `src/server/ledger/entries.ts:39,65` (`listLedgerEntries`, `getLedgerEntry`; Phase 4) | Deferred (Phase 4 module, owner ruling) |
+| P6-R3 | Important | `src/server/ledger/entries.ts:39,65` (`listLedgerEntries`, `getLedgerEntry`; Phase 4) | Fixed by the manager after the review (same helper, list + get; regression test in tests/phase6-hardening) |
 | P6-R4 | Minor | `src/server/analytics/engine.ts:136` (`computeKpi` org unit filter) | Fixed |
 | P6-R5 | Minor | `src/server/reports/exports.ts:174-179` (count, then rows, READ COMMITTED) | Fixed |
 | P6-R6 | Minor | `src/server/analytics/read-client.ts:16-19,36-42` | Fixed |
@@ -55,7 +55,7 @@ the rulings exclude. Fix: a row whose group has fewer than `MIN_EMPLOYEES_PER_GR
 `value: null`, no numerator / denominator, no record ids, `sampleCount: 0` and `suppressed: true`. Productivity now carries the
 employee as the contributor of both jobs and shifts so the distinct count covers both (still never emitted).
 
-### P6-R3 (Important, deferred): the Phase 4 ledger API shows material cost entries without the cost set
+### P6-R3 (Important, fixed by the manager): the Phase 4 ledger API shows material cost entries without the cost set
 
 Same root as P6-R1 in the Phase 4 ledger module: `GET /api/v1/finance/ledger` and `/finance/ledger/{id}` return `MATERIAL_COST`
 entries to every `finance_ledger.view` holder. Deferred, not fixed here: it is Phase 4 code outside this review's scope and it needs

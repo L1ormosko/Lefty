@@ -3,6 +3,7 @@ import { auditContextFields, recordAudit } from "@/server/audit";
 import { buildScopeWhere, enforceInTx, resolveScope, withinScope, type ResourceRef } from "@/server/authz";
 import { InvalidStateTransitionError, NotFoundError, pageArgs, toPage, type Actor, type Page, type RequestContext } from "@/server/core";
 import { withTenant } from "@/server/db";
+import { materialCostVisibilityWhere } from "./cost-visibility";
 import { financeJobRef, ledgerEntryScopeColumns, loadFinanceJob } from "./job-ref";
 import { publishLedgerCorrection } from "./correction-events";
 import { ledgerKeys } from "./keys";
@@ -51,7 +52,11 @@ export async function listLedgerEntries(actor: Actor, query: ListLedgerQuery): P
     if (query.occurredFrom) filters.push({ occurredAt: { gte: query.occurredFrom } });
     if (query.occurredTo) filters.push({ occurredAt: { lt: query.occurredTo } });
     const rows = await tx.ledgerEntry.findMany({
-      where: withinScope<Prisma.LedgerEntryWhereInput>(buildScopeWhere(scope, ledgerEntryScopeColumns, now), { tenantId: actor.tenantId, AND: filters }),
+      // Phase 6 review P6-R3: material cost entries (and their reversals) need the materials `cost` set too.
+      where: withinScope<Prisma.LedgerEntryWhereInput>(buildScopeWhere(scope, ledgerEntryScopeColumns, now), {
+        tenantId: actor.tenantId,
+        AND: [...filters, await materialCostVisibilityWhere(tx, actor, now)],
+      }),
       include: entryInclude,
       orderBy: [{ occurredAt: "desc" }, { id: "desc" }],
       ...pageArgs(query),
@@ -65,7 +70,9 @@ export async function listLedgerEntries(actor: Actor, query: ListLedgerQuery): P
 export async function getLedgerEntry(actor: Actor, entryId: string): Promise<LedgerEntryView> {
   return withTenant(actor.tenantId, async (tx) => {
     await enforceInTx(tx, actor, "finance_ledger.view");
-    const row = await tx.ledgerEntry.findFirst({ where: { id: entryId, tenantId: actor.tenantId }, include: entryInclude });
+    // A material cost entry the caller may not see (P6-R3) is a 404, like an out-of-scope one.
+    const costGate = await materialCostVisibilityWhere(tx, actor, new Date());
+    const row = await tx.ledgerEntry.findFirst({ where: { id: entryId, tenantId: actor.tenantId, AND: [costGate] }, include: entryInclude });
     if (!row) throw new NotFoundError();
     // Every posting path sets a job, so an entry has a unit; one without would be tenant-level (TENANT scope only).
     await enforceInTx(tx, actor, "finance_ledger.view", ledgerEntryRef(row));

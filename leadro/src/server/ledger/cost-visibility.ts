@@ -16,8 +16,7 @@ const COST_ENTRY: Prisma.LedgerEntryWhereInput = {
  * `materials.view` grant reveals the `cost` set, matched on the entry's unit / legal-entity snapshot (the same attribution as
  * the ledger scope). OWN / ASSIGNED parts never match a ledger entry. Combine with the ledger scope through `withinScope`.
  *
- * Used by the report builder's `ledger_entries` dataset (Phase 6 review P6-R1); the ledger's own list API does not apply it yet
- * (P6-R3, owner ruling pending).
+ * Used by the report builder's `ledger_entries` dataset (Phase 6 review P6-R1) and the ledger's own list / get API (P6-R3).
  */
 export async function materialCostVisibilityWhere(tx: TenantTx, subject: AccessSubject, now: Date): Promise<Prisma.LedgerEntryWhereInput> {
   const costScope = narrowScopeToFieldSet(await resolveScope(tx, subject, "materials.view", now), "cost");

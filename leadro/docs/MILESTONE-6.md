@@ -93,12 +93,12 @@ Two permission layers (family + per KPI); only TENANT / ORG_UNIT grants cover KP
 KPIs also `materials.view` `cost`, sold revenue also `job_outcomes.view` `financial`. Reports copy owners' field sets, never widen via
 saved views, gate filters / sort / cells per row, and audit every export attempt. Exports need `reports.export` + the dataset export
 permission (sensitive, MFA for custom roles). Read client is read-only and RLS-bound, replica role verified. Employee KPIs are suppressed
-below 3 people. **Open**: the Phase 4 ledger API still shows MATERIAL_COST entries to `finance_ledger.view` holders (P6-R3).
+below 3 people. The Phase 4 ledger API now applies the same rule (P6-R3, fixed by the manager after the review).
 
 ## 9. Review results (`docs/reviews/phase6-review.md`)
 
 No Critical. Important: P6-R1 material costs via `ledger_entries` (fixed), P6-R2 employee KPIs of one person (fixed), P6-R3 the same
-cost leak in the Phase 4 ledger API (deferred: Phase 4 module, owner ruling). Minor fixed: P6-R4 org unit oracle, P6-R5 export
+cost leak in the Phase 4 ledger API (fixed by the manager after the review). Minor fixed: P6-R4 org unit oracle, P6-R5 export
 truncation race, P6-R6 replica role trust, P6-R7 recovery amounts counted as 0, P6-R8 N+1 in `listViews`, P6-R9 quadratic subtree.
 Minor deferred: P6-R10 dashboard cost, P6-R11 outstanding cap, P6-R12 training current placement, P6-R13 share check.
 
@@ -166,7 +166,7 @@ Task 5 (reports)
 Review (this milestone)
 41. **Employee-KPI suppression threshold = 3** distinct employees (`MIN_EMPLOYEES_PER_GROUP`). Alt: 4 like Phase 5's peer position, or
     a tenant setting.
-42. **Material cost ledger lines in the Phase 4 ledger API** (P6-R3): apply `materialCostVisibilityWhere` to
+42. **Material cost ledger lines in the Phase 4 ledger API** (P6-R3): manager applied `materialCostVisibilityWhere` to list + get of
     `/finance/ledger` (and decide for balances), or rule that `finance_ledger.view` legitimately reveals cost lines (then the cost KPIs'
     `requiresAlso` could be dropped).
 43. KPI `orgUnitId`: an ancestor narrows to the covered units; wholly outside = 400 like unknown (P6-R4).

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { computeKpi, reportingRoleProblem, withReportingTenant } from "@/server/analytics";
 import { withTenant } from "@/server/db";
+import { getLedgerEntry, listLedgerEntries } from "@/server/ledger";
 import { runReportQuery } from "@/server/reports";
 import { disconnect } from "../authz/fixtures";
 import { at, buildAnalyticsWorld, insertJob, type AnalyticsWorld } from "../analytics/fixtures";
@@ -128,6 +129,17 @@ describe("P6-R1 material costs stay behind the materials cost set in the report 
   it("shows them to a holder of the cost set (Owner)", async () => {
     const ids = (await runReportQuery(w.ceo.actor, ledgerQuery())).data.map((row) => row.id);
     expect(ids).toEqual(expect.arrayContaining([entryIds.charge, entryIds.cost, entryIds.reversal]));
+  });
+
+  it("P6-R3: the finance ledger API applies the same rule (list and single entry)", async () => {
+    const managerIds = (await listLedgerEntries(w.cityManagerA.actor, { limit: 100 } as never)).data.map((row) => row.id);
+    expect(managerIds).toContain(entryIds.charge);
+    expect(managerIds).not.toContain(entryIds.cost);
+    expect(managerIds).not.toContain(entryIds.reversal);
+    await expect(getLedgerEntry(w.cityManagerA.actor, entryIds.cost)).rejects.toThrow();
+    const ownerIds = (await listLedgerEntries(w.ceo.actor, { limit: 100 } as never)).data.map((row) => row.id);
+    expect(ownerIds).toEqual(expect.arrayContaining([entryIds.cost, entryIds.reversal]));
+    expect((await getLedgerEntry(w.ceo.actor, entryIds.cost)).id).toBe(entryIds.cost);
   });
 });
 
