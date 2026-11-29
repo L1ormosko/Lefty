@@ -4,7 +4,7 @@ import { prisma } from "../src/server/db";
 import { registerNotificationTargets } from "../src/server/notification-targets";
 import { DEMO_OFFICE, DEMO_SLUG, DEMO_TECHNICIANS } from "./demo/demo-spec";
 import { createDemoCustomers, createDemoJobs, planDemoJobs } from "./demo/demo-jobs";
-import { activateDemoRecoveryRule, backdateFinishedJobs, createDemoLeads, recordDemoPayments, requestDemoAdjustment, startDemoShifts } from "./demo/demo-extras";
+import { activateDemoRecoveryRule, backdateFinishedJobs, prepareDemoDispatch, createDemoLeads, recordDemoPayments, requestDemoAdjustment, startDemoShifts } from "./demo/demo-extras";
 import { createDemoWorld } from "./demo/demo-world";
 
 /**
@@ -43,6 +43,7 @@ async function main(): Promise<void> {
   const payments = await recordDemoPayments(world, jobs);
   await requestDemoAdjustment(world, jobs);
   const leads = await createDemoLeads(world);
+  await prepareDemoDispatch(world, jobs);
   await backdateFinishedJobs(world, jobs, now);
 
   const counts = jobs.reduce<Record<string, number>>((acc, job) => ({ ...acc, [job.state]: (acc[job.state] ?? 0) + 1 }), {});

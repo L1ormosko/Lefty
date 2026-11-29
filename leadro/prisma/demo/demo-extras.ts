@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { localIsoDate, startOfLocalDay } from "../../src/lib/zoned-time";
 import { withTenant } from "../../src/server/db";
+import { generateRecommendation, updateDispatchSettings } from "../../src/server/dispatch";
 import { requestAdjustment } from "../../src/server/finance-adjustments";
 import { createLead } from "../../src/server/leads";
 import { recordManualPayment } from "../../src/server/payments";
@@ -124,4 +125,12 @@ export async function backdateFinishedJobs(world: DemoWorld, jobs: CreatedJob[],
     }
   });
   return earlier.length;
+}
+
+/** Assisted dispatch (rule-based ranking, a person approves) with a recommendation ready for every unassigned job. */
+export async function prepareDemoDispatch(world: DemoWorld, jobs: CreatedJob[]): Promise<number> {
+  await updateDispatchSettings(world.owner, ctxOf(world.owner), { mode: "AI_ASSISTED" });
+  const waiting = jobs.filter((job) => job.state === "UNASSIGNED");
+  for (const job of waiting) await generateRecommendation(world.dispatcher, ctxOf(world.dispatcher), job.id);
+  return waiting.length;
 }
