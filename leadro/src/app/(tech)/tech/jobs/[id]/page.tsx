@@ -126,7 +126,7 @@ export default async function TechJobPage({ params }: { params: Promise<{ id: st
         <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">{t("JOBS.ADDRESS")}</h2>
         {job.address ? (
           <div className="text-base text-ink">
-            <p>{job.address.line1}</p>
+            <p><bdi>{job.address.line1}</bdi></p>
             <p className="text-ink-muted">{[job.address.city, job.address.region, job.address.postalCode].filter(Boolean).join(", ")}</p>
             {job.address.accessInstructions ? <p className="mt-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">{job.address.accessInstructions}</p> : null}
           </div>

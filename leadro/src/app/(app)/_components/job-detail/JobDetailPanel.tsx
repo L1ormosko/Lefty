@@ -55,7 +55,7 @@ export function JobDetailPanel({ detail, t, locale, timeZone }: { detail: JobDet
       <Section icon={<MapPinIcon />} title={t("JOBS.ADDRESS")}>
         {job.address ? (
           <>
-            <p>{job.address.line1}</p>
+            <p><bdi>{job.address.line1}</bdi></p>
             <p className="text-ink-muted">
               {[job.address.city, job.address.region, job.address.postalCode].filter(Boolean).join(", ")}
             </p>

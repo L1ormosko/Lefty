@@ -62,7 +62,7 @@ export function TechJobCard({ job, t, locale, timeZone, heading, emphasis = fals
         <p className="mt-3 flex items-start gap-2 text-sm text-ink">
           <MapPinIcon className="mt-0.5 shrink-0 text-ink-muted" />
           <span>
-            {job.address.line1}, {job.address.city}
+            <bdi>{`${job.address.line1}, ${job.address.city}`}</bdi>
             {job.customerName ? <span className="block text-ink-muted">{job.customerName}</span> : null}
           </span>
         </p>

@@ -95,7 +95,7 @@ export default async function HomePage() {
                         <span className="w-16 shrink-0 text-sm font-semibold tabular-nums text-ink">{start ? formatClock(start, locale, timeZone) : "—"}</span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm text-ink">{job.title ?? t("JOBS.UNTITLED")}</span>
-                          <span className="block truncate text-xs text-ink-muted">{addressLine(job.address) ?? job.customerName ?? ""}</span>
+                          <span className="block truncate text-xs text-ink-muted"><bdi>{addressLine(job.address) ?? job.customerName ?? ""}</bdi></span>
                         </span>
                         {job.assigneeNames[0] ? <Avatar name={job.assigneeNames[0]} size="sm" labelled /> : <JobStatusBadge status={job.status} t={t} />}
                       </a>

@@ -36,7 +36,7 @@ export default async function TechJobsPage() {
                       <span className="w-16 shrink-0 text-sm font-semibold tabular-nums text-ink">{start ? formatClock(start, locale, timeZone) : "—"}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm text-ink">{job.title ?? t("JOBS.UNTITLED")}</span>
-                        <span className="block truncate text-xs text-ink-muted">{job.address ? `${job.address.line1}, ${job.address.city}` : ""}</span>
+                        <span className="block truncate text-xs text-ink-muted">{job.address ? <bdi>{`${job.address.line1}, ${job.address.city}`}</bdi> : ""}</span>
                       </span>
                       <JobStatusBadge status={job.status} t={t} />
                     </a>

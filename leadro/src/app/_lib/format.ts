@@ -1,5 +1,5 @@
 import { addDays, endOfLocalDay, localIsoDate, startOfLocalDay } from "@/lib/zoned-time";
-import { formatMoneyFromMinorUnits, isSupportedLocale, type Locale } from "@/lib/i18n";
+import { formatMoneyFromMinorUnits, isolateLtr, isSupportedLocale, type Locale } from "@/lib/i18n";
 
 /**
  * Display helpers shared by the workspace screens. Presentation only: they format values the
@@ -26,9 +26,12 @@ export function formatClock(value: Date | string, locale: string, timeZone: stri
   return new Intl.DateTimeFormat(asLocale(locale), { timeStyle: "short", timeZone }).format(new Date(value));
 }
 
-/** "9:00 – 11:00 AM" (the locale decides the separator and the shared AM/PM). */
+/**
+ * "9:00 – 11:00 AM" (the locale decides the separator and the shared AM/PM). Isolated left-to-right, so in a Hebrew
+ * sentence "12:00–14:00" never turns into "14:00–12:00" (§16.4 mixed-direction content).
+ */
 export function formatClockRange(start: Date | string, end: Date | string, locale: string, timeZone: string): string {
-  return new Intl.DateTimeFormat(asLocale(locale), { hour: "numeric", minute: "2-digit", timeZone }).formatRange(new Date(start), new Date(end));
+  return isolateLtr(new Intl.DateTimeFormat(asLocale(locale), { hour: "numeric", minute: "2-digit", timeZone }).formatRange(new Date(start), new Date(end)));
 }
 
 /** "Mon, Nov 30" in the viewer's zone. */

@@ -29,7 +29,7 @@ export function AuditTimeline({ label, entries }: AuditTimelineProps) {
           />
           <p className="text-sm font-medium text-ink">{entry.title}</p>
           <p className="text-xs text-ink-muted">
-            {entry.actor} · <time dateTime={entry.timestampIso}>{entry.timestampLabel}</time>
+            <bdi>{entry.actor}</bdi> · <time dateTime={entry.timestampIso}>{entry.timestampLabel}</time>
           </p>
           {entry.description ? (
             <p className="mt-1 text-sm text-ink-muted">{entry.description}</p>

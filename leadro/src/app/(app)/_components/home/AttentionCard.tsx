@@ -11,7 +11,8 @@ interface AttentionItem {
   icon: ReactNode;
   tone: "danger" | "warning" | "brand";
   title: string;
-  meta: string;
+  /** Facts shown under the title, each isolated (names and addresses are often left-to-right in a Hebrew page). */
+  meta: Array<string | null>;
   badge?: ReactNode;
   href?: string;
   actionLabel?: string;
@@ -34,7 +35,7 @@ function buildItems(data: HomeData, t: TranslateFn, locale: string, timeZone: st
       icon: <ClockIcon />,
       tone: "danger",
       title: jobTitle(job, t),
-      meta: [job.assigneeNames.join(", ") || null, job.customerName, addressLine(job.address)].filter(Boolean).join(" · "),
+      meta: [job.assigneeNames.join(", ") || null, job.customerName, addressLine(job.address)],
       badge: <LateBadge minutes={minutes} t={t} />,
       href: `/jobs?job=${job.id}`,
       actionLabel: t("HOME.ACTION_OPEN"),
@@ -46,7 +47,7 @@ function buildItems(data: HomeData, t: TranslateFn, locale: string, timeZone: st
       icon: <AlertTriangleIcon />,
       tone: "warning",
       title: jobTitle(job, t),
-      meta: [t("HOME.NO_TECHNICIAN_YET"), when(job), job.address?.city ?? null].filter(Boolean).join(" · "),
+      meta: [t("HOME.NO_TECHNICIAN_YET"), when(job), job.address?.city ?? null],
       badge: <PriorityBadge priority={job.priority} t={t} />,
       href: `/dispatch?job=${job.id}`,
       actionLabel: t("HOME.ACTION_ASSIGN"),
@@ -59,7 +60,7 @@ function buildItems(data: HomeData, t: TranslateFn, locale: string, timeZone: st
       icon: <RefreshIcon />,
       tone: "brand",
       title: t("HOME.RECOVERY_CASE", { number: String(recoveryCase.number ?? "") }),
-      meta: [recommendation ? t(`RECOVERY.RECOMMENDATION.${recommendation}`) : null, t(`RECOVERY.STATUS.${String(recoveryCase.status)}`)].filter(Boolean).join(" · "),
+      meta: [recommendation ? t(`RECOVERY.RECOMMENDATION.${recommendation}`) : null, t(`RECOVERY.STATUS.${String(recoveryCase.status)}`)],
       badge: <Badge>{t(`RECOVERY.PRIORITY.${String(recoveryCase.priority)}`)}</Badge>,
     });
   }
@@ -71,7 +72,7 @@ function buildItems(data: HomeData, t: TranslateFn, locale: string, timeZone: st
       icon: <CurrencyIcon />,
       tone: "brand",
       title: t(`APPROVAL.SUBJECT.${String(request.subjectType)}`),
-      meta: [mine ? t("HOME.APPROVAL_YOURS") : t("HOME.APPROVAL_FOR_YOU"), typeof request.reason === "string" ? request.reason : null].filter(Boolean).join(" · "),
+      meta: [mine ? t("HOME.APPROVAL_YOURS") : t("HOME.APPROVAL_FOR_YOU"), typeof request.reason === "string" ? request.reason : null],
       badge: <Badge variant="warning">{t("APPROVAL.STATUS.PENDING")}</Badge>,
     });
   }
@@ -95,7 +96,16 @@ export function AttentionCard({ data, t, locale, timeZone }: { data: HomeData; t
                   <p className="truncate text-sm font-medium text-ink">{item.title}</p>
                   {item.badge}
                 </div>
-                <p className="mt-0.5 truncate text-xs text-ink-muted">{item.meta}</p>
+                <p className="mt-0.5 truncate text-xs text-ink-muted">
+                  {item.meta
+                    .filter((part): part is string => Boolean(part))
+                    .map((part, index) => (
+                      <span key={index}>
+                        {index > 0 ? " · " : null}
+                        <bdi>{part}</bdi>
+                      </span>
+                    ))}
+                </p>
               </div>
               {item.href ? (
                 <a href={item.href} className="shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50">

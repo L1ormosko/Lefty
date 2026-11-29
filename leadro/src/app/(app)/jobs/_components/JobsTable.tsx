@@ -68,7 +68,7 @@ export function JobsTable({ rows, t, locale, timeZone, hrefOf, selectedId, empty
                   </td>
                   <td className="px-4 py-3 align-top">
                     <span className="block text-ink">{row.customerName ?? t("ADMIN.HIDDEN_FIELD")}</span>
-                    <span className="block text-xs text-ink-muted">{row.address ? `${row.address.line1}, ${row.address.city}` : ""}</span>
+                    <span className="block text-xs text-ink-muted">{row.address ? <bdi>{`${row.address.line1}, ${row.address.city}`}</bdi> : ""}</span>
                   </td>
                   <td className="px-4 py-3 align-top">
                     {row.assigneeNames[0] ? (
