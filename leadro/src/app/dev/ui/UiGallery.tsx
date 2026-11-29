@@ -2,6 +2,21 @@
 
 import { useState } from "react";
 import {
+  Avatar,
+  Badge,
+  BriefcaseIcon,
+  Card,
+  ClockIcon,
+  HomeIcon,
+  Menu,
+  MenuItem,
+  PageHeader,
+  RouteIcon,
+  SkeletonList,
+  StatCard,
+  Tabs,
+  Toolbar,
+  AlertTriangleIcon,
   AuditTimeline,
   Checkbox,
   ConfirmDialog,
@@ -59,14 +74,44 @@ export function UiGallery({ dir }: { dir: "ltr" | "rtl" }) {
 
   return (
     <div className="space-y-8">
+      <PageHeader eyebrow="Monday, 30 November" title="Good morning, Dana" description="Page header with one primary action." actions={<button type="button" className={buttonClasses.primary}>New job</button>} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label="Jobs today" value="18" hint="6 in progress" icon={<BriefcaseIcon />} tone="brand" href="#" />
+        <StatCard label="Running late" value="2" hint="Window passed, not arrived" icon={<ClockIcon />} tone="warning" />
+        <StatCard label="Unassigned" value="4" icon={<AlertTriangleIcon />} tone="danger" />
+      </div>
+      <Card title="Card title" description="Card description" action={<Badge variant="brand">3</Badge>}>
+        <div className="flex flex-wrap items-center gap-3">
+          <Avatar name="Dana Cohen" />
+          <Avatar name="Luis Ortega" size="sm" />
+          <Badge>Normal</Badge>
+          <Badge variant="danger">Urgent</Badge>
+          <Badge variant="outline">#1042</Badge>
+          <Menu trigger={<span className={buttonClasses.secondary}>More</span>}>
+            <MenuItem href="#">Reschedule</MenuItem>
+            <MenuItem>Cancel job</MenuItem>
+          </Menu>
+        </div>
+      </Card>
+      <Tabs label="Views" items={[{ id: "a", label: "All", href: "#", isCurrent: true, count: 60 }, { id: "b", label: "Unassigned", href: "#", isCurrent: false, count: 4 }]} />
+      <Toolbar label="Filters" end={<button type="button" className={buttonClasses.ghost}>Reset</button>}>
+        <TextInput aria-label="Search" placeholder="Search" className="w-56" />
+      </Toolbar>
+      <Card title="Loading"><SkeletonList label="Loading…" rows={2} /></Card>
       <div className="flex h-72 overflow-hidden rounded border border-line">
         <Sidebar
           label="Main"
           header={<strong>LEADRO</strong>}
-          items={[
-            { id: "dash", label: "Dashboard", href: "#", isCurrent: true },
-            { id: "leads", label: "Leads", href: "#" },
-            { id: "jobs", label: "Jobs", href: "#" },
+          groups={[
+            { id: "main", items: [{ id: "dash", label: "Home", href: "#", isCurrent: true, icon: <HomeIcon /> }] },
+            {
+              id: "ops",
+              label: "Operations",
+              items: [
+                { id: "jobs", label: "Jobs", href: "#", icon: <BriefcaseIcon /> },
+                { id: "dispatch", label: "Dispatch", href: "#", icon: <RouteIcon /> },
+              ],
+            },
           ]}
           footer={<UserProfileCard name="Dana Cohen" subtitle="Manager" />}
         />

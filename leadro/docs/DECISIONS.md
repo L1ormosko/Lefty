@@ -2044,3 +2044,48 @@ These are manager-level choices made to keep moving; each is one template line, 
   script imports it; routes do not need it (they only read jobs).
 - **Tests share the database**: every test registers unique job types and passes `types` / `tenantIds` / `keys` to claims, worker passes
   and scheduler ticks, so a test worker never touches another file's jobs (the worker options exist for that and for dedicated workers).
+
+## UI pilot (PLAN-ui.md step 1): look and feel, office screens, technician field app
+
+- **No new npm dependency.** Fonts come from `next/font/google` (part of Next): Inter (Latin) and Heebo (Hebrew; Inter has no
+  Hebrew glyphs) are downloaded at BUILD time and served from our own origin; no request reaches Google at runtime. A build without
+  network access to fonts.googleapis.com fails; the fallback is `next/font/local` with the font files checked in.
+- **Tokens, not a theme engine.** `tailwind.config.ts` keeps the existing token names (so the admin screens refreshed for free) with a
+  cooler neutral scale, ONE accent (`brand`, blue), `surface.subtle/sunken`, `ink.subtle`, shadows `card/raised/overlay`, rounded-lg
+  controls and rounded-xl cards. Text pairs re-checked for AA (4.5:1; `ink.subtle` 4.9:1 on the sunken grey), control borders 3:1
+  (WCAG 1.4.11).
+- **Menus are `<details>` disclosures**, not ARIA menus: no client script, they work in server components and Tab reaches every item;
+  an ARIA `menu` would promise arrow-key behaviour we do not implement. **No Toast**: results appear inline in a polite live region next
+  to the control (announced, and it does not vanish before it is read).
+- **Drawers live in the URL** (`/jobs?job=<id>`, `/dispatch?job=<id>`): the server renders the content, links open it, closing navigates
+  back; shareable and back-button friendly. The client wrapper mounts after hydration (the portal target exists only in the browser).
+- **Read model in the app layer** (`src/app/_lib/job-rows.ts`): screens resolve customer names/addresses and assignee names by calling
+  `getCustomer` / `listEmployees` with the VIEWER's actor, for the rows on screen only (bounded by the page size). A value the viewer may
+  not see stays null and shows as "Hidden". A batch read endpoint can replace this later without changing the screens.
+- **"Running late" is a display rule** in `src/lib/job-attention.ts` (still ASSIGNED / SCHEDULED / EN_ROUTE 15 minutes after the slot or
+  window start), shared by Home, the jobs list and the dispatch board. It is not a KPI and changes no data.
+- **Office screens need a unit-or-wider scope** (`unitScopedPermission` in `navigation.ts`, the rule the administration screens already
+  used): a Technician's `jobs.view` / `dispatch.view` over ASSIGNED work never surfaces the jobs list or the board (the pages refuse too).
+  The field app (`/tech`, route group `(tech)` with its own layout and bottom navigation) shows for people with an employee record and
+  `shifts.create`.
+- **Every action is a server action over ONE service** (`assignJob`, `rescheduleJob`, `transitionJob`, `generateRecommendation`,
+  `approveRecommendation`, `modifyRecommendation`; field: `startShift`, `endShift`, `transitionJob` EN_ROUTE, `confirmArrival`,
+  `startWork`, `recordJobOutcome`, `recordFieldNote`), parsed with the API's own Zod schemas through the shared `runAdminAction`
+  plumbing. Offered status changes are the lifecycle machine's own edges minus field steps; the service still decides.
+- **Location in the field app**: the browser is asked for a position (8 s timeout); without one the action sends the location
+  exception the services expect (PERMISSION_DENIED / GPS_DISABLED / POOR_SIGNAL), never an invented position.
+- **Honest map**: no map provider is configured, so the dispatch board says so and lists the addresses; the field app hands the address
+  to Google Maps / Waze on the phone.
+- **Mixed direction**: data that is usually left-to-right (addresses, names, counts) is wrapped in `<bdi>`; time ranges are isolated in
+  `formatClockRange`, so "12:00–14:00" never flips in Hebrew. `JOB.STATUS.ARRIVED` in Hebrew now reads "הטכנאי הגיע" (he-IL catalog
+  version 2). Seeded lost reasons are shown through `TECH.LOST_REASON.<CODE>` keys.
+- **Demo data** (`npm run seed:demo`: `prisma/seed-demo.ts`, `prisma/demo/*`): separate from the dev seed, refuses production,
+  idempotent (an existing demo company is left untouched). Structure rows (tenant, units, users, qualifications) are written like the dev
+  seed; every operational record (customers, jobs, assignments, schedules, field steps, outcomes, recovery cases from an active demo rule,
+  payments, an adjustment request, leads, dispatch recommendations) goes through the services. Statuses follow the clock at seed time.
+  The services stamp `startedAt` / `completedAt` with the server clock, so the seed moves those two stamps of finished visits back to
+  their planned times (demo data only; audit rows untouched).
+- **Known gaps** (pilot scope): names come from `listEmployees` (first 200); a Dispatcher whose employee grant is limited to the
+  `availability` field set sees "Hidden" names. Board lanes are technicians with work today or an open shift. Job titles and other
+  free text are shown as entered (not translated). `next dev` fails to compile the instrumentation hook (`node:crypto` in an edge bundle;
+  observed in this container, not introduced by the pilot); run the app with `next build && next start`.

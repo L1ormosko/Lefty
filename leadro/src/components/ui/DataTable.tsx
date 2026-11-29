@@ -70,17 +70,17 @@ export function DataTable<Row>({
   return (
     <div className="space-y-3">
       {toolbar}
-      <div className="overflow-x-auto rounded border border-line bg-surface">
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-card">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-neutral-soft">
+          <thead className="bg-surface-subtle">
             <tr>
               {columns.map((column) => (
                 <th
                   key={column.key}
                   scope="col"
                   aria-sort={column.sortable ? ariaSortFor(sort, column.key) : undefined}
-                  className="px-3 py-2 text-start font-semibold text-ink"
+                  className="border-b border-line px-4 py-2.5 text-start text-xs font-semibold uppercase tracking-wide text-ink-muted"
                 >
                   {column.sortable ? (
                     <button
@@ -113,9 +113,9 @@ export function DataTable<Row>({
           {rows.length > 0 ? (
             <tbody>
               {rows.map((row) => (
-                <tr key={getRowId(row)} className="border-t border-line">
+                <tr key={getRowId(row)} className="border-t border-line first:border-t-0 hover:bg-surface-subtle">
                   {columns.map((column) => (
-                    <td key={column.key} className="px-3 py-2 text-start align-top text-ink">
+                    <td key={column.key} className="px-4 py-3 text-start align-middle text-ink">
                       {column.cell(row)}
                     </td>
                   ))}

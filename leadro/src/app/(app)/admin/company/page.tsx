@@ -60,7 +60,7 @@ export default async function CompanyOverviewPage() {
     >
       <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {counts.map((count) => (
-          <div key={count.id} className="rounded border border-line bg-surface p-4">
+          <div key={count.id} className="rounded-xl border border-line bg-surface p-5 shadow-card">
             <dt className="text-sm text-ink-muted">{count.label}</dt>
             <dd className="mt-1 text-3xl font-bold">{count.value}</dd>
           </div>

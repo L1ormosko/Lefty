@@ -28,13 +28,13 @@ export interface AdminTableProps<Row> {
 export function AdminTable<Row>({ caption, columns, rows, getRowId, emptyTitle, emptyDescription, emptyAction }: AdminTableProps<Row>) {
   if (rows.length === 0) {
     return (
-      <div className="rounded border border-line bg-surface">
+      <div className="rounded-xl border border-line bg-surface shadow-card">
         <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
       </div>
     );
   }
   return (
-    <div className="overflow-x-auto rounded border border-line bg-surface">
+    <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-card">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-neutral-soft">

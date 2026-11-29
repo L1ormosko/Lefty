@@ -29,7 +29,7 @@ export function BranchFields({ t, idPrefix, defaults = {}, withName = true }: { 
     <>
       {withName ? text("name", t("ADMIN.ORG_UNIT_NAME"), defaults.name, { required: true, max: 120 }) : null}
       {text("code", t("ADMIN.ORG_UNIT_CODE"), defaults.code, { max: 40, ltr: true })}
-      <fieldset className="space-y-3 rounded border border-line p-3">
+      <fieldset className="space-y-3 rounded-lg border border-line p-3">
         <legend className="px-1 text-sm font-semibold">{t("ADMIN.BRANCH_ADDRESS")}</legend>
         {text("addressLine1", t("ADMIN.BRANCH_ADDRESS_LINE1"), address.line1, { max: 200 })}
         {text("addressLine2", t("ADMIN.BRANCH_ADDRESS_LINE2"), address.line2, { max: 200 })}
@@ -50,7 +50,7 @@ export function BranchFields({ t, idPrefix, defaults = {}, withName = true }: { 
       <AdminField label={t("COMMON.LANGUAGE")} htmlFor={`${idPrefix}-locale`}>
         <Select id={`${idPrefix}-locale`} name="defaultLocale" defaultValue={defaults.defaultLocale ?? ""} options={localeOptions(t)} placeholder={t("ADMIN.BRANCH_INHERIT")} />
       </AdminField>
-      <fieldset className="space-y-2 rounded border border-line p-3">
+      <fieldset className="space-y-2 rounded-lg border border-line p-3">
         <legend className="px-1 text-sm font-semibold">{t("ADMIN.BRANCH_HOURS")}</legend>
         <p className="text-xs text-ink-muted">{t("ADMIN.BRANCH_HOURS_HINT")}</p>
         {WEEKDAYS.map((day) => {

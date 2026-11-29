@@ -11,6 +11,9 @@ test("the CEO signs in with MFA, sees every admin screen and the whole employee 
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(await navigationPaths(page)).toEqual([
     "/",
+    "/jobs",
+    "/dispatch",
+    "/tech", // the seeded CEO has an employee record and may record shifts
     "/admin/company",
     "/admin/organization",
     "/admin/employees",
