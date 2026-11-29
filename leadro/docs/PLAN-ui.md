@@ -1,0 +1,28 @@
+# LEADRO — UI/UX Plan (owner direction, 2026-11-29)
+
+Owner direction: pause advanced features. What matters: everything works correctly, simply, with an
+interface that feels like a mature product people have used for years — professional on one side,
+clear, friendly and pleasant to look at on the other.
+
+## Principles (binding for every screen)
+- **One obvious next action per screen.** Primary button top-end; secondary actions in a menu.
+- **Show what matters first.** Today's work, what's late, what needs me. Details one click away (drawer).
+- **Plain language.** No internal codes, enum names or ids on screen. Status = colour + icon + word.
+- **Calm, consistent visuals.** One type scale, 8-px spacing grid, soft surfaces, rounded-xl cards,
+  subtle shadows, generous white space, a single accent colour; dense tables only where people scan
+  lists (dispatch, jobs). Skeleton loaders, never blank screens; friendly empty states with a next step.
+- **Fast feel.** Server components + streaming; optimistic updates for simple toggles; no layout jumps.
+- **Works everywhere.** Desktop office screens; technician screens mobile-first with big touch targets
+  (≥ 44 px), one-hand reach, works offline-tolerant (Phase 3 sync). RTL (Hebrew) and LTR equal quality.
+- **Honest.** "Not configured" for providers, "estimate" where estimated, never fake data.
+- **Accessible.** WCAG AA contrast, keyboard, focus, screen-reader labels (already in components/ui).
+- **No new business logic in the UI.** Screens call the existing `/api/v1` services / server functions.
+
+## Order of work
+1. **Pilot (look & feel for owner approval):** refreshed design tokens + components, app shell
+   (sidebar, top bar, search, notifications), Manager Home, Jobs list + job drawer, Dispatch board,
+   Technician mobile Home + Job screen. Rich demo seed so screens show realistic data. Screenshots EN + HE.
+2. After owner feedback: Leads workspace, Customers, Recovery queue, Follow-ups, Shifts, Finance
+   (payments, refunds, approvals, reconciliation), Employees/Training/Development, Dashboards & Reports,
+   Admin. Technician app: schedule, shift start/end, arrival, completion form, outcome, offline banner.
+3. E2E happy paths for each workspace (Playwright), visual check in EN/HE, mobile viewport.
