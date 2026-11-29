@@ -16,16 +16,28 @@ no auth, no navigation logic. Import from `@/components/ui` (the `index.ts`).
   changes so server-side paging/sorting can be wired later.
 
 ## Components
-Sidebar, TopNav (start/center/end slots), Search, FilterPanel, DataTable, Pagination,
-StatusBadge, UserProfileCard, Dialog, ConfirmDialog (destructive variant, focus starts on
-Cancel), Drawer, Field/Label/FieldError/FormSection, TextInput, Select, Checkbox, DatePicker
-(native `<input type=date>`), AuditTimeline, EmptyState.
+Sidebar (flat `items` or labelled `groups`, icons), TopNav (start/center/end slots), Search, FilterPanel,
+DataTable, Pagination, StatusBadge, UserProfileCard, Dialog, ConfirmDialog (destructive variant, focus
+starts on Cancel), Drawer (`subtitle`, `width="wide"`), Field/Label/FieldError/FormSection, TextInput,
+Select, Checkbox, DatePicker (native `<input type=date>`), AuditTimeline, EmptyState (optional `icon`).
+
+UI pilot additions (docs/PLAN-ui.md): **Card** (the standard surface), **StatCard** (one headline number,
+optionally a link), **PageHeader** (h1 + description + the one primary action), **Tabs** (link tabs with
+`aria-current` and counts), **Avatar** (initials), **Badge** (non-status labels: priority, counts),
+**Toolbar** (labelled group of filters), **Menu**/**MenuItem** (native `<details>` disclosure, no script,
+no ARIA menu promises), **Skeleton**/**SkeletonList** (loading placeholders), and icons in `icons.tsx`.
+`buttonClass(variant, size)` gives `primary | secondary | ghost | danger` in `sm | md | lg` (lg = 48 px
+touch target); `buttonClasses.*` stays for existing callers. No Toast: actions report inline in a polite
+live region next to the control, which is announced and does not disappear before it is read.
 
 Forms: `<Field label error hint required>{(controlProps) => <TextInput {...controlProps} />}</Field>`
 links label, hint and error to the control via `aria-describedby` / `aria-invalid`.
 
 ## Tokens
-Defined in `tailwind.config.ts`: `canvas surface line ink brand success warning danger info neutral`.
+Defined in `tailwind.config.ts`: `canvas surface(.subtle/.sunken) line ink(.muted/.subtle) brand success
+warning danger info neutral`, shadows `card raised overlay`. One accent (`brand`); neutrals carry the rest.
+Cards are `rounded-xl`, controls and buttons `rounded-lg`; spacing in 8-px steps. Fonts: Inter + Heebo
+(Hebrew) via next/font in the root layout, then the system stack.
 Status colours have `DEFAULT` (text), `soft` (background), `line` (border). Text/background pairs
 used here are ≥ 4.5:1 (e.g. ink on surface 16:1, white on brand-600 6.7:1, status text on its soft
 background 5.3–7:1).

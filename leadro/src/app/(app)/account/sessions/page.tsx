@@ -17,7 +17,7 @@ export default async function SessionsPage() {
         <p className="mt-1 text-sm text-ink-muted">{t("ACCOUNT.SESSIONS_INTRO")}</p>
       </div>
       {sessions.length === 0 ? (
-        <div className="rounded border border-line bg-surface">
+        <div className="rounded-xl border border-line bg-surface shadow-card">
           <EmptyState title={t("ACCOUNT.SESSIONS_EMPTY_TITLE")} description={t("ACCOUNT.SESSIONS_EMPTY_DESCRIPTION")} />
         </div>
       ) : (

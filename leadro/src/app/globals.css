@@ -3,5 +3,10 @@
 @tailwind utilities;
 
 body {
-  @apply bg-canvas text-ink antialiased;
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/* Disclosure menus (`Menu`, mobile navigation) draw their own trigger; hide the browser's triangle. */
+summary::-webkit-details-marker {
+  display: none;
 }

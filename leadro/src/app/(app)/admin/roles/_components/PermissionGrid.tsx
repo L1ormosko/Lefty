@@ -10,7 +10,7 @@ export function PermissionGrid({ t, selected, idPrefix }: { t: TranslateFn; sele
   const modules = [...new Set(PERMISSION_CATALOG.map((def) => def.module))];
   const keys = new Set(PERMISSION_CATALOG.map(permissionKey));
   return (
-    <div className="overflow-x-auto rounded border border-line">
+    <div className="overflow-x-auto rounded-lg border border-line">
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{t("ADMIN.ROLES_GRID")}</caption>
         <thead className="bg-neutral-soft">

@@ -12,7 +12,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
         <LocaleSwitcherForPage />
       </header>
       <main className="flex flex-1 items-start justify-center px-4 pb-12 pt-8">
-        <div className="w-full max-w-md rounded border border-line bg-surface p-6 shadow-sm">{children}</div>
+        <div className="w-full max-w-md rounded-xl border border-line bg-surface p-8 shadow-card">{children}</div>
       </main>
     </div>
   );
