@@ -21,26 +21,28 @@ DataTable, Pagination, StatusBadge, UserProfileCard, Dialog, ConfirmDialog (dest
 starts on Cancel), Drawer (`subtitle`, `width="wide"`), Field/Label/FieldError/FormSection, TextInput,
 Select, Checkbox, DatePicker (native `<input type=date>`), AuditTimeline, EmptyState (optional `icon`).
 
-UI pilot additions (docs/PLAN-ui.md): **Card** (the standard surface), **StatCard** (one headline number,
-optionally a link), **PageHeader** (h1 + description + the one primary action), **Tabs** (link tabs with
+UI pilot additions (docs/PLAN-ui.md): **Card** (the standard surface), **PageHeader** (h1 + description + the one primary action), **Tabs** (link tabs with
 `aria-current` and counts), **Avatar** (initials), **Badge** (non-status labels: priority, counts),
 **Toolbar** (labelled group of filters), **Menu**/**MenuItem** (native `<details>` disclosure, no script,
 no ARIA menu promises), **Skeleton**/**SkeletonList** (loading placeholders), and icons in `icons.tsx`.
-`buttonClass(variant, size)` gives `primary | secondary | ghost | danger` in `sm | md | lg` (lg = 48 px
-touch target); `buttonClasses.*` stays for existing callers. No Toast: actions report inline in a polite
+Visual direction (PLAN-ui "Visual direction"): **Wordmark** / **SunMark** (inline SVG logo), **TopNav** (the deep-teal bar)
++ **TopNavLink**, **Pill** (status word in done / field / problem / planned / idle colours), **SegmentBar** (parts of a whole with
+a legend that repeats every number). `StatCard` was removed on purpose: no rows of identical icon-chip number cards.
+`buttonClass(variant, size)` gives `primary` (sun yellow — the ONE main action of a screen) `| secondary | ghost | danger | onDark`
+in `sm | md | lg` (lg = 56 px touch target); `buttonClasses.*` stays for existing callers. No Toast: actions report inline in a polite
 live region next to the control, which is announced and does not disappear before it is read.
 
 Forms: `<Field label error hint required>{(controlProps) => <TextInput {...controlProps} />}</Field>`
 links label, hint and error to the control via `aria-describedby` / `aria-invalid`.
 
 ## Tokens
-Defined in `tailwind.config.ts`: `canvas surface(.subtle/.sunken) line ink(.muted/.subtle) brand success
-warning danger info neutral`, shadows `card raised overlay`. One accent (`brand`); neutrals carry the rest.
-Cards are `rounded-xl`, controls and buttons `rounded-lg`; spacing in 8-px steps. Fonts: Inter + Heebo
-(Hebrew) via next/font in the root layout, then the system stack.
-Status colours have `DEFAULT` (text), `soft` (background), `line` (border). Text/background pairs
-used here are ≥ 4.5:1 (e.g. ink on surface 16:1, white on brand-600 6.7:1, status text on its soft
-background 5.3–7:1).
+Defined in `tailwind.config.ts`: `deep` (brand ground), `teal` (accent; `brand-*` is the same scale), `sun` (primary action only),
+`coral` (problems; `coral-ink` for small text), `canvas surface(.subtle/.sunken) line ink(.muted/.subtle)`, status `success warning
+danger info neutral` (`DEFAULT` text, `soft` background, `line` border), job-type colours `kind-1..6`. Borders over shadows (`shadow-card`
+is none; `shadow-overlay` for menus and drawers), `rounded-panel` (14 px) surfaces, `rounded-full` buttons and pills, `rounded-lg`
+inputs, 8-px spacing. Font: Rubik (Latin + Hebrew) via next/font in the root layout; tabular numbers by default.
+Text pairs are ≥ 4.5:1: ink on canvas 13.8:1, ink-muted on white 6.3:1, deep on sun 7.9:1, white on teal 5.8:1, white on deep 12.2:1,
+pill texts on their soft fills 5.4–7.1:1; control borders (`line-strong`) 3:1.
 
 ## Dev gallery and tests
 - `src/app/dev/ui` shows every component in LTR and RTL; it 404s in production.

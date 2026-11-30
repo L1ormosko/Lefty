@@ -20,6 +20,8 @@ clear, friendly and pleasant to look at on the other.
 
 ## Status
 - Step 1 (pilot) built: see docs/DECISIONS.md "UI pilot" and the screenshots in `docs/ui-pilot/` (EN + HE). Demo data: `npm run seed:demo`.
+- Step 1b (visual direction applied, 2026-11-30): the pilot restyled to the identity below — see DECISIONS "UI pilot v2" and
+  `docs/ui-pilot-v2/` (EN + HE, desktop 1440×900 @2x and iPhone 13).
 
 ## Order of work
 1. **Pilot (look & feel for owner approval):** refreshed design tokens + components, app shell

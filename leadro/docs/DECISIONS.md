@@ -2089,3 +2089,34 @@ These are manager-level choices made to keep moving; each is one template line, 
   `availability` field set sees "Hidden" names. Board lanes are technicians with work today or an open shift. Job titles and other
   free text are shown as entered (not translated). `next dev` fails to compile the instrumentation hook (`node:crypto` in an edge bundle;
   observed in this container, not introduced by the pilot); run the app with `next build && next start`.
+
+## UI pilot v2: the chosen visual direction applied (PLAN-ui.md "Visual direction")
+
+- **Identity as tokens.** `tailwind.config.ts`: `deep` #0e3b43 (top bar, header bands), `teal` #14707a (links, focus, "done"),
+  `sun` #ffc93c ONLY for the one primary action (`buttonClass("primary")`, deep-teal text 7.9:1), `coral` #ef6b4d for problems as
+  fills and large numbers (small coral text uses `coral-ink` #a23a20, 6.6:1). `brand-*` is now the teal scale, so administration
+  screens follow without edits. Green-tinted neutrals re-checked for AA (ink-muted 6.3:1 on white, 5.2:1 on sunken). Borders over
+  shadows (`shadow-card` is `none`), 14-px panels, fully rounded buttons and pills. Job types get a stable colour (`kind-1..6`, hashed
+  from the type id; display only, the title always names the work).
+- **Rubik** (Latin + Hebrew, one family) via `next/font/google` replaces Inter + Heebo; tabular figures on `body`.
+- **Wordmark** `Wordmark` / `SunMark` (inline SVG, `textLength` keeps the word's width whatever font loads; one `img` named "leadro");
+  favicon `app/icon.svg` is the same sun mark on deep teal.
+- **Navigation**: the sidebar is gone. `navigation.ts` groups are `bar` (Today, Dispatch, Jobs, Leads/Customers/Finance defined but
+  `isAvailable: false`, Team = the employee directory, My day) and `settings` (company, organization, users, roles, localization)
+  behind a gear `<details>` menu inside the same "Main navigation" landmark. Same scope-aware rules and ids. Below `lg` a menu button
+  opens every link. E2E reads the bar's links with `locator("a")` (menu links are hidden until opened) and opens the gear first.
+- **Home** is a picture of the day: a deep band with the date and ONE sentence built from real counts (`HOME.SUMMARY_*`, `_ONE` /
+  `_OTHER` keys chosen with `Intl.PluralRules`; Hebrew's dual reads "2 ביקורים" and uses OTHER), the primary sun action; one KPI panel
+  (progress of the day as a `SegmentBar` with a legend that repeats every number, waiting for dispatch, late now, sold today when the
+  KPI is permitted); "In the field now" (late and on-site first); "Waiting for you"; and the technicians' day timeline (A's lanes)
+  shared with the dispatch board. Today's not-yet-assigned work (window today, no slot) is counted into the day; counts are plain
+  counts of rows the viewer sees (`(app)/_lib/day-picture.ts`), no KPI is redefined. Removed: greeting hero, `StatCard`, quick-actions
+  card, sparkle "best match" icon.
+- **Status pills** (`Pill`, `JobStatePill`): done green, field sun, problem coral, planned teal tint, idle grey; "N min late" replaces
+  the status when the technician should be there. Always a word, never colour alone. `jobStatusTone` (lib) is unchanged.
+- **Field app**: deep header with the wordmark, the day in one sentence + the shift, the current job card whose next step is THE sun
+  button (`NextStep`: the same field services; finishing links to the job screen for the outcome form), stepper on the band.
+- **Demo clock for screenshots** (demo only, nothing in the code): the seed and the app follow the clock, and it was night in US
+  Central. The screenshots ran the seed, `next start` AND a throw-away Postgres cluster under `faketime -f +<seconds>` (libfaketime;
+  note `+5h10m` is not a valid spec and silently does nothing). The Prisma engine stamps `@default(now())` with the real clock, so
+  the screenshot script set `Session.lastSeenAt = now()` after signing in; some history rows of the demo show real-clock times.
