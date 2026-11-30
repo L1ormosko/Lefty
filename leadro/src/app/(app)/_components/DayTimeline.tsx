@@ -90,11 +90,14 @@ export function DayTimeline({ lanes, t, locale, timeZone, now, hrefOf, headingId
             <div className="flex h-7 items-end text-[11px] text-ink-muted" aria-hidden="true">
               <div className="w-44 shrink-0" />
               <div className="relative h-full flex-1">
-                {hours.map((hour) => (
-                  <span key={hour} className="absolute bottom-1 -translate-x-1/2 rtl:translate-x-1/2" style={{ insetInlineStart: `${offsetOf(hour)}%` }}>
-                    {hourLabel(hour)}
-                  </span>
-                ))}
+                {hours.map((hour) =>
+                  // The hour under the "now" chip would collide with it.
+                  nowVisible && Math.abs(offsetOf(hour) - nowOffset) < 3.5 ? null : (
+                    <span key={hour} className="absolute bottom-1 -translate-x-1/2 rtl:translate-x-1/2" style={{ insetInlineStart: `${offsetOf(hour)}%` }}>
+                      {hourLabel(hour)}
+                    </span>
+                  ),
+                )}
                 {nowVisible ? (
                   <span className="absolute bottom-0.5 z-10 -translate-x-1/2 rounded-full bg-coral-ink px-1.5 py-px text-[11px] font-semibold text-white rtl:translate-x-1/2" style={{ insetInlineStart: `${nowOffset}%` }}>
                     {formatClock(now, locale, timeZone)}

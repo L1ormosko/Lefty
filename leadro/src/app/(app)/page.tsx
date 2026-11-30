@@ -3,8 +3,8 @@ import { Card, EmptyState, PlusIcon, SegmentBar, TruckIcon, buttonClass, cx, foc
 import type { TranslateFn } from "@/lib/i18n";
 import { JobStatePill, TypeBar } from "../_components/JobBadges";
 import { loadAccountSummary } from "../_lib/account-queries";
-import { formatClock, formatCount, formatLongDate, formatMoney, pluralForm } from "../_lib/format";
-import { startOf } from "../_lib/job-rows";
+import { formatClock, formatCount, formatLongDate, formatMoney, localDay, pluralForm } from "../_lib/format";
+import { startOf, type JobRow } from "../_lib/job-rows";
 import { requireFullSession } from "../_lib/page-context";
 import { DayTimeline, lanesFromJobs } from "./_components/DayTimeline";
 import { WaitingList } from "./_components/home/WaitingList";
@@ -87,7 +87,18 @@ export default async function HomePage() {
   }
 
   const [data, identity, canDispatch] = await Promise.all([loadHomeData(actor, timeZone, now), loadAccountSummary(actor), holdsUnitScope(actor, "dispatch.view")]);
-  const picture = dayPicture(data.today);
+  // Today's schedule plus today's work nobody has taken yet (it has a customer window but no slot, so the scheduled-day
+  // read does not return it): the day the manager has to run.
+  const day = localDay(timeZone, now);
+  const scheduledIds = new Set(data.today.map((job) => job.id));
+  const isToday = (job: JobRow) => {
+    const start = startOf(job);
+    return start !== null && start >= day.start && start < day.end;
+  };
+  const wholeDay = [...data.today, ...data.unassigned.filter((job) => !scheduledIds.has(job.id) && isToday(job))].sort(
+    (a, b) => (startOf(a)?.getTime() ?? 0) - (startOf(b)?.getTime() ?? 0),
+  );
+  const picture = dayPicture(wholeDay);
   const lanes = lanesFromJobs(data.today, data.names, data.onShift ?? undefined, locale);
   const working = new Set(data.today.flatMap((job) => job.assigneeIds)).size;
   const context = [
@@ -97,7 +108,7 @@ export default async function HomePage() {
   ]
     .filter(Boolean)
     .join(" · ");
-  const nearNow = aroundNow(data.today, now);
+  const nearNow = aroundNow(wholeDay, now);
 
   return (
     <div>
@@ -155,7 +166,7 @@ export default async function HomePage() {
                   return (
                     <li key={job.id} className="border-t border-line first:border-t-0">
                       <a href={`/jobs?view=today&job=${job.id}`} className={cx("-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 hover:bg-surface-subtle", focusRing)}>
-                        <span className="w-14 shrink-0 text-[15px] font-semibold text-ink">{start ? formatClock(start, locale, timeZone) : "—"}</span>
+                        <span className="w-[4.75rem] shrink-0 whitespace-nowrap text-[15px] font-semibold text-ink">{start ? formatClock(start, locale, timeZone) : "—"}</span>
                         <TypeBar jobTypeId={job.jobTypeId} className="h-9 self-center" />
                         <span className="min-w-0 flex-1">
                           <span dir="auto" className="block truncate text-sm font-medium text-ink rtl:text-right">{job.title ?? t("JOBS.UNTITLED")}</span>

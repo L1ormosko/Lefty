@@ -1,4 +1,4 @@
-import { ACTIVE_STATUSES, DONE_STATUSES, UNASSIGNED_STATUSES } from "@/lib/job-attention";
+import { ACTIVE_STATUSES, DONE_STATUSES, NOT_ARRIVED_STATUSES, UNASSIGNED_STATUSES } from "@/lib/job-attention";
 import { startOf, type JobRow } from "../../_lib/job-rows";
 
 /**
@@ -34,11 +34,20 @@ export function dayPicture(today: JobRow[]): DayPicture {
  * "In the field now": the visits around this moment (started within the last two hours or starting within the next two),
  * in time order; earlier in the day when nothing is close to now. At most `limit`.
  */
-export function aroundNow(today: JobRow[], now: Date, limit = 6): JobRow[] {
+export function aroundNow(today: JobRow[], now: Date, limit = 7): JobRow[] {
   const visible = today.filter((job) => job.status !== "CANCELLED" && startOf(job));
   const near = visible.filter((job) => Math.abs((startOf(job) as Date).getTime() - now.getTime()) <= 2 * 3_600_000);
   if (near.length === 0) return visible.slice(0, limit);
+  // What is happening right now comes first: technicians who should already be there, then visits on site, then on the
+  // way; the rest by closeness to now.
+  const weight = (job: JobRow) => {
+    if (!job.status) return 0;
+    if (NOT_ARRIVED_STATUSES.includes(job.status) && (startOf(job) as Date) <= now) return 3;
+    if (job.status === "ARRIVED" || job.status === "IN_PROGRESS") return 2;
+    return ACTIVE_STATUSES.includes(job.status) ? 1 : 0;
+  };
   const distance = (job: JobRow) => Math.abs((startOf(job) as Date).getTime() - now.getTime());
-  const closest = new Set([...near].sort((a, b) => distance(a) - distance(b)).slice(0, limit));
-  return near.filter((job) => closest.has(job));
+  const ranked = [...near].sort((a, b) => weight(b) - weight(a) || distance(a) - distance(b));
+  const chosen = new Set(ranked.slice(0, limit));
+  return near.filter((job) => chosen.has(job));
 }

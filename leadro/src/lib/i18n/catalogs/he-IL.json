@@ -1862,10 +1862,11 @@
     "TECH.SUMMARY_WITH": "{visits}, {detail}.",
     "TECH.SUMMARY_VISITS_ONE": "ביקור אחד היום",
     "TECH.SUMMARY_VISITS_OTHER": "{count} ביקורים היום",
-    "TECH.SUMMARY_ON_ONE_NOW": "אחד מהם בעבודה עכשיו",
+    "TECH.SUMMARY_ON_ONE_NOW": "אחד מהם בטיפול עכשיו",
     "TECH.SUMMARY_NEXT_AT": "הבא ב-{time}",
     "TECH.SUMMARY_ALL_DONE": "כולם הסתיימו",
     "TECH.SHIFT_HINT_SHORT": "התחל אותה כשאתה מתחיל לעבוד",
-    "DISPATCH_BOARD.TODAYS_JOBS": "העבודות של היום"
+    "DISPATCH_BOARD.TODAYS_JOBS": "העבודות של היום",
+    "SHELL.SEARCH_SHORT": "חיפוש עבודות"
   }
 }

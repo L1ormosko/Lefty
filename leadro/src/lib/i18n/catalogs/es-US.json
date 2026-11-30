@@ -1866,6 +1866,7 @@
     "TECH.SUMMARY_NEXT_AT": "la próxima a las {time}",
     "TECH.SUMMARY_ALL_DONE": "todas terminadas",
     "TECH.SHIFT_HINT_SHORT": "iníciala al empezar a trabajar",
-    "DISPATCH_BOARD.TODAYS_JOBS": "Trabajos de hoy"
+    "DISPATCH_BOARD.TODAYS_JOBS": "Trabajos de hoy",
+    "SHELL.SEARCH_SHORT": "Buscar trabajos"
   }
 }

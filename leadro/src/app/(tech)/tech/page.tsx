@@ -25,7 +25,7 @@ function TodayRow({ job, t, locale, timeZone, now }: { job: JobRow; t: Translate
   return (
     <li className="border-t border-line first:border-t-0">
       <a href={`/tech/jobs/${job.id}`} className="flex min-h-16 items-center gap-3 px-4 py-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal">
-        <span className="w-14 shrink-0 text-base font-semibold text-ink">{start ? formatClock(start, locale, timeZone) : "—"}</span>
+        <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-sm font-semibold text-ink">{start ? formatClock(start, locale, timeZone) : "—"}</span>
         <TypeBar jobTypeId={job.jobTypeId} className="h-9 self-center" />
         <span className="min-w-0 flex-1">
           <span dir="auto" className="block truncate text-sm font-medium text-ink rtl:text-right">{job.title ?? t("JOBS.UNTITLED")}</span>
@@ -72,7 +72,7 @@ export default async function TechHomePage() {
       </section>
 
       {focus ? (
-        <div className="-mt-14">
+        <div className="!-mt-12">
           <TechJobCard job={focus} t={t} locale={locale} timeZone={timeZone} heading={t(day.current ? "TECH.CURRENT_JOB" : "TECH.NEXT_JOB")} />
         </div>
       ) : (

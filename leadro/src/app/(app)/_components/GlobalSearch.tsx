@@ -19,7 +19,7 @@ export function GlobalSearch({ t, defaultValue, tone = "light", id = "global-sea
         name="q"
         type="search"
         defaultValue={defaultValue}
-        placeholder={t("SHELL.SEARCH_PLACEHOLDER")}
+        placeholder={t(tone === "onDark" ? "SHELL.SEARCH_SHORT" : "SHELL.SEARCH_PLACEHOLDER")}
         className={cx(
           "h-10 w-full rounded-full pe-4 ps-10 text-sm focus-visible:outline-none focus-visible:ring-2",
           tone === "onDark"
