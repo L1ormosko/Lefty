@@ -23,7 +23,7 @@ export interface BadgeProps {
 /** Small label for facts that are not a status: a priority, a count, a tag ("Urgent", "3"). */
 export function Badge({ children, variant = "neutral", icon, className }: BadgeProps) {
   return (
-    <span className={cx("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium", variants[variant], className)}>
+    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium", variants[variant], className)}>
       {icon}
       {children}
     </span>

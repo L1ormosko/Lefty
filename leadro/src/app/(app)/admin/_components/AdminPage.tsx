@@ -15,7 +15,7 @@ export interface AdminPageProps {
 /** Common frame of every administration screen: heading, intro, primary action, optional tabs. */
 export function AdminPage({ title, intro, primaryAction, tabs, children }: AdminPageProps) {
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto max-w-[86rem] space-y-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">{title}</h1>
@@ -48,7 +48,7 @@ export function AdminPage({ title, intro, primaryAction, tabs, children }: Admin
 /** Shown instead of a screen the caller may not use (the service answered 403). */
 export function AccessDenied({ t }: { t: TranslateFn }) {
   return (
-    <div className="mx-auto max-w-3xl rounded-xl border border-line bg-surface shadow-card">
+    <div className="mx-auto max-w-3xl rounded-panel border border-line bg-surface">
       <EmptyState title={t("ADMIN.ACCESS_DENIED_TITLE")} description={t("ADMIN.ACCESS_DENIED_DESCRIPTION")} />
     </div>
   );
@@ -57,7 +57,7 @@ export function AccessDenied({ t }: { t: TranslateFn }) {
 /** A bordered white panel used for sections of a screen. */
 export function Panel({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
   return (
-    <section className="rounded-xl border border-line bg-surface p-5 shadow-card">
+    <section className="rounded-panel border border-line bg-surface p-5">
       {title || action ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           {title ? <h2 className="text-lg font-semibold">{title}</h2> : <span />}

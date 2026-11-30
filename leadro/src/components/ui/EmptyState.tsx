@@ -14,11 +14,11 @@ export interface EmptyStateProps {
 /** Placeholder for lists/tables with no content. */
 export function EmptyState({ title, description, action, icon }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-      <span className="mb-1 flex h-12 w-12 items-center justify-center rounded-full bg-surface-sunken text-ink-muted">
+    <div className="flex flex-col items-center gap-1.5 px-6 py-10 text-center">
+      <span className="mb-1 text-ink-subtle">
         {icon ?? <InboxIcon width={22} height={22} />}
       </span>
-      <h3 className="text-base font-semibold text-ink">{title}</h3>
+      <h3 className="text-sm font-semibold text-ink">{title}</h3>
       <p className="max-w-md text-sm text-ink-muted">{description}</p>
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

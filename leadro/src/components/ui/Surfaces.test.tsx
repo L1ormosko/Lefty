@@ -6,7 +6,10 @@ import { Badge } from "./Badge";
 import { Card } from "./Card";
 import { PageHeader } from "./PageHeader";
 import { Skeleton, SkeletonList } from "./Skeleton";
-import { StatCard } from "./StatCard";
+import { Pill } from "./Pill";
+import { SegmentBar } from "./SegmentBar";
+import { TopNav, TopNavLink } from "./TopNav";
+import { Wordmark } from "./Wordmark";
 import { Toolbar } from "./Toolbar";
 
 describe("Card", () => {
@@ -23,17 +26,47 @@ describe("Card", () => {
   });
 });
 
-describe("StatCard", () => {
-  it("shows the label and the value as text", () => {
-    render(<StatCard label="Jobs today" value="12" hint="3 in progress" />);
-    expect(screen.getByText("Jobs today")).toBeVisible();
-    expect(screen.getByText("12")).toBeVisible();
-    expect(screen.getByText("3 in progress")).toBeVisible();
+describe("Pill", () => {
+  it("always carries its word (colour only repeats it)", () => {
+    render(<Pill tone="problem">25 min late</Pill>);
+    expect(screen.getByText("25 min late")).toBeVisible();
+  });
+});
+
+describe("SegmentBar", () => {
+  const segments = [
+    { id: "done", label: "Done", value: 11, display: "11", colorClass: "bg-teal" },
+    { id: "field", label: "In the field", value: 4, display: "4", colorClass: "bg-sun" },
+    { id: "none", label: "No technician", value: 0, display: "0", colorClass: "bg-coral" },
+  ];
+
+  it("names the whole bar for assistive tech and lists every part in the legend, empty parts included", () => {
+    const { container } = render(<SegmentBar label="11 of 15 done" segments={segments} />);
+    expect(screen.getByRole("img", { name: "11 of 15 done" })).toBeVisible();
+    expect(screen.getByText("No technician")).toBeInTheDocument();
+    // Only parts with a value are drawn, sized by their share of the whole.
+    const parts = container.querySelectorAll('[role="img"] > span');
+    expect(parts).toHaveLength(2);
+    expect((parts[0] as HTMLElement).style.width).toMatch(/^73\.3/);
   });
 
-  it("becomes one link to the list behind the number when given an href", () => {
-    render(<StatCard label="Unassigned" value="4" href="/jobs?view=unassigned" />);
-    expect(screen.getByRole("link", { name: /Unassigned\s*4/ })).toHaveAttribute("href", "/jobs?view=unassigned");
+  it("draws an empty track when there is nothing to show", () => {
+    const { container } = render(<SegmentBar label="Nothing today" segments={[{ ...segments[0], value: 0, display: "0" }]} />);
+    expect(container.querySelectorAll('[role="img"] > span')).toHaveLength(0);
+  });
+});
+
+describe("Wordmark and TopNav", () => {
+  it("is one image named after the product", () => {
+    render(<Wordmark />);
+    expect(screen.getByRole("img", { name: "leadro" })).toBeVisible();
+  });
+
+  it("is a banner whose current section is marked", () => {
+    render(<TopNav start={<Wordmark />} center={<nav aria-label="Main navigation"><TopNavLink href="/" isCurrent>Today</TopNavLink><TopNavLink href="/jobs">Jobs</TopNavLink></nav>} />);
+    expect(screen.getByRole("banner")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Jobs" })).not.toHaveAttribute("aria-current");
   });
 });
 

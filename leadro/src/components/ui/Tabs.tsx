@@ -30,14 +30,14 @@ export function Tabs({ label, items }: TabsProps) {
           href={item.href}
           aria-current={item.isCurrent ? "page" : undefined}
           className={cx(
-            "-mb-px inline-flex shrink-0 items-center gap-2 rounded-t-md border-b-2 px-3 py-2.5 text-sm",
+            "-mb-px inline-flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm",
             focusRing,
-            item.isCurrent ? "border-brand-600 font-semibold text-brand-700" : "border-transparent text-ink-muted hover:text-ink",
+            item.isCurrent ? "border-teal font-semibold text-deep" : "border-transparent text-ink-muted hover:text-ink",
           )}
         >
           {item.label}
           {item.count !== undefined ? (
-            <span className={cx("rounded-full px-2 py-0.5 text-xs tabular-nums", item.isCurrent ? "bg-brand-50 text-brand-700" : "bg-surface-sunken text-ink-muted")}>
+            <span className={cx("rounded-full px-2 py-0.5 text-xs tabular-nums", item.isCurrent ? "bg-deep text-white" : "bg-surface-sunken text-ink-muted")}>
               {item.count}
             </span>
           ) : null}

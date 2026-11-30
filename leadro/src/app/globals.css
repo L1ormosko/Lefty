@@ -2,8 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Numbers line up everywhere (times, counts, money): tabular figures by default. */
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Disclosure menus (`Menu`, mobile navigation) draw their own trigger; hide the browser's triangle. */

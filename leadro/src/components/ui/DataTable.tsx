@@ -70,7 +70,7 @@ export function DataTable<Row>({
   return (
     <div className="space-y-3">
       {toolbar}
-      <div className="overflow-x-auto rounded-xl border border-line bg-surface shadow-card">
+      <div className="overflow-x-auto rounded-panel border border-line bg-surface">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-surface-subtle">

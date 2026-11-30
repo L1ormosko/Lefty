@@ -23,7 +23,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
         id={inputId}
         type="checkbox"
         aria-describedby={description ? descriptionId : undefined}
-        className={`mt-0.5 h-4 w-4 rounded border-line-strong accent-brand-600 ${focusRing}`}
+        className={`mt-0.5 h-4 w-4 rounded border-line-strong accent-teal ${focusRing}`}
         {...rest}
       />
       <div>

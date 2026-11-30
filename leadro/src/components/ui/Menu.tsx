@@ -30,7 +30,7 @@ export function Menu({ trigger, triggerLabel, triggerClassName, align = "end", p
       </summary>
       <div
         className={cx(
-          "absolute z-30 mt-2 min-w-56 rounded-xl border border-line bg-surface p-1.5 shadow-overlay",
+          "absolute z-30 mt-2 min-w-56 rounded-panel border border-line bg-surface p-1.5 text-ink shadow-overlay",
           align === "end" ? "end-0" : "start-0",
           panelClassName,
         )}
@@ -47,11 +47,13 @@ export interface MenuItemProps {
   children: ReactNode;
   /** For a button item inside a `<form>`: "submit". */
   type?: "button" | "submit";
+  /** Marks the link of the page the user is on (navigation menus). */
+  isCurrent?: boolean;
 }
 
 /** One row of a Menu: a link when `href` is given, else a button. */
-export function MenuItem({ href, icon, children, type = "button" }: MenuItemProps) {
-  const classes = cx("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm text-ink hover:bg-surface-sunken", focusRing);
+export function MenuItem({ href, icon, children, type = "button", isCurrent }: MenuItemProps) {
+  const classes = cx("flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-start text-sm hover:bg-surface-sunken", isCurrent ? "bg-teal-50 font-semibold text-deep" : "text-ink", focusRing);
   const content = (
     <>
       {icon ? <span className="text-ink-muted">{icon}</span> : null}
@@ -59,7 +61,7 @@ export function MenuItem({ href, icon, children, type = "button" }: MenuItemProp
     </>
   );
   return href ? (
-    <a href={href} className={classes}>
+    <a href={href} className={classes} aria-current={isCurrent ? "page" : undefined}>
       {content}
     </a>
   ) : (
