@@ -18,16 +18,16 @@ export default async function TechJobsPage() {
   }
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold text-ink">{t("TECH.TAB_JOBS")}</h1>
+      <h1 className="-mx-4 bg-deep px-4 pb-5 pt-2 text-2xl font-semibold text-white">{t("TECH.TAB_JOBS")}</h1>
       {upcoming.length === 0 ? (
-        <section className="rounded-2xl border border-line bg-surface shadow-card">
+        <section className="rounded-panel border border-line bg-surface">
           <EmptyState icon={<CheckCircleIcon width={22} height={22} />} title={t("TECH.NO_JOBS_TITLE")} description={t("TECH.NO_JOBS_DESCRIPTION")} />
         </section>
       ) : (
         [...groups].map(([label, jobs]) => (
           <section key={label}>
             <h2 className="mb-2 text-sm font-semibold text-ink-muted">{label}</h2>
-            <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+            <ul className="divide-y divide-line overflow-hidden rounded-panel border border-line bg-surface">
               {jobs.map((job) => {
                 const start = startOf(job);
                 return (

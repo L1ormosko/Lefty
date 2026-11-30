@@ -1,16 +1,17 @@
 import { notFound } from "next/navigation";
-import { CheckCircleIcon, ChevronIcon, NavigationIcon, NoteIcon, PlayIcon, Select, TruckIcon, cx } from "@/components/ui";
+import { CheckCircleIcon, ChevronIcon, NoteIcon, Select, cx } from "@/components/ui";
 import type { TranslateFn } from "@/lib/i18n";
 import type { JobStatusValue } from "@/lib/job-lifecycle";
 import { getJob } from "@/server/jobs";
 import { listLostReasons, listLostReasonsQuerySchema } from "@/server/job-outcomes";
-import { JobStatusBadge } from "../../../../_components/JobBadges";
+import { JobStatePill, TypeBar } from "../../../../_components/JobBadges";
 import { formatClockRange, formatShortDate } from "../../../../_lib/format";
 import { endOf, startOf, toJobRows } from "../../../../_lib/job-rows";
 import { requireFullSession } from "../../../../_lib/page-context";
 import { TechActionForm } from "../../../_components/TechActionForm";
+import { NextStep } from "../../../_components/NextStep";
 import { ContactButtons } from "../../../_components/TechJobCard";
-import { addNoteAction, arrivedAction, finishVisitAction, onTheWayAction, startWorkAction } from "../../actions";
+import { addNoteAction, finishVisitAction } from "../../actions";
 
 /** The four steps of a visit, as the technician sees them, and which job statuses mean each one is done. */
 const STEPS = [
@@ -32,8 +33,8 @@ function Stepper({ status, t }: { status: JobStatusValue | null; t: TranslateFn 
         const isNext = index === currentIndex;
         return (
           <li key={step.key} aria-current={isNext ? "step" : undefined} className="text-center">
-            <span className={cx("block h-1.5 rounded-full", done ? "bg-success" : isNext ? "bg-brand-600" : "bg-surface-sunken")} />
-            <span className={cx("mt-1.5 block text-[11px] font-medium leading-tight", done ? "text-success" : isNext ? "text-brand-700" : "text-ink-muted")}>
+            <span className={cx("block h-1.5 rounded-full", done ? "bg-teal-200" : isNext ? "bg-sun" : "bg-white/15")} />
+            <span className={cx("mt-1.5 block text-[11px] font-medium leading-tight", done ? "text-teal-100" : isNext ? "font-semibold text-white" : "text-deep-muted")}>
               {done ? <CheckCircleIcon width={12} height={12} className="me-0.5 inline align-[-2px]" /> : null}
               {t(`TECH.STEP_${step.key}`)}
             </span>
@@ -61,39 +62,41 @@ export default async function TechJobPage({ params }: { params: Promise<{ id: st
   const busy = t("TECH.WORKING_ON_IT");
   const hidden = { jobId: job.id };
 
+  const now = new Date();
+  const finishing = job.status === "IN_PROGRESS";
+
   return (
-    <div className="space-y-5">
-      <a href="/tech" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-brand-700">
-        <ChevronIcon back />
-        {t("TECH.TAB_TODAY")}
-      </a>
-
-      <header className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-ink-muted" dir="ltr">#{job.number}</span>
-          <JobStatusBadge status={job.status} t={t} />
+    <div className="space-y-4">
+      <section className="-mx-4 bg-deep px-4 pb-5 pt-1 text-white">
+        <a href="/tech" className="-ms-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-medium text-deep-muted hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sun">
+          <ChevronIcon back />
+          {t("TECH.TAB_TODAY")}
+        </a>
+        <div className="mt-1 flex items-center justify-between gap-2">
+          <span className="text-sm text-deep-muted" dir="ltr">#{job.number}</span>
+          <JobStatePill job={{ status: job.status, start }} t={t} now={now} />
         </div>
-        <h1 className="text-2xl font-semibold leading-tight text-ink">{job.title ?? t("JOBS.UNTITLED")}</h1>
-        <p className="text-sm text-ink-muted">{start && end ? `${formatShortDate(start, locale, timeZone)} · ${formatClockRange(start, end, locale, timeZone)}` : t("JOBS.NO_TIME_YET")}</p>
-      </header>
+        <div className="mt-2 flex gap-3">
+          <TypeBar jobTypeId={job.jobTypeId} className="w-1.5" />
+          <div className="min-w-0">
+            <h1 dir="auto" className="text-2xl font-semibold leading-tight rtl:text-right">{job.title ?? t("JOBS.UNTITLED")}</h1>
+            <p className="mt-1 text-base text-deep-muted">{start && end ? `${formatShortDate(start, locale, timeZone)} · ${formatClockRange(start, end, locale, timeZone)}` : t("JOBS.NO_TIME_YET")}</p>
+          </div>
+        </div>
+        <div className="mt-5">
+          <Stepper status={job.status} t={t} />
+        </div>
+      </section>
 
-      <Stepper status={job.status} t={t} />
-
-      <section className="rounded-2xl border border-line bg-surface p-4 shadow-card">
-        {job.status === "SCHEDULED" || job.status === "ASSIGNED" ? (
-          <TechActionForm action={onTheWayAction} hidden={hidden} submitLabel={t("TECH.ACTION_ON_THE_WAY")} pendingLabel={busy} submitIcon={<TruckIcon />} />
-        ) : job.status === "EN_ROUTE" ? (
-          <TechActionForm action={arrivedAction} hidden={hidden} withLocation submitLabel={t("TECH.ACTION_ARRIVED")} pendingLabel={busy} submitIcon={<NavigationIcon />} />
-        ) : job.status === "ARRIVED" ? (
-          <TechActionForm action={startWorkAction} hidden={hidden} submitLabel={t("TECH.ACTION_START")} pendingLabel={busy} submitIcon={<PlayIcon />} />
-        ) : job.status === "IN_PROGRESS" ? (
-          <TechActionForm action={finishVisitAction} hidden={hidden} submitLabel={t("TECH.ACTION_FINISH")} pendingLabel={busy} submitIcon={<CheckCircleIcon />} className="space-y-4">
+      <section id="finish" className="rounded-panel border border-line bg-surface p-4">
+        {finishing ? (
+          <TechActionForm action={finishVisitAction} hidden={hidden} submitLabel={t("TECH.ACTION_FINISH")} pendingLabel={busy} submitIcon={<CheckCircleIcon width={20} height={20} />} className="space-y-4">
             <fieldset>
-              <legend className="mb-2 text-sm font-semibold text-ink">{t("OUTCOME.SUBTITLE")}</legend>
+              <legend className="mb-2 text-base font-semibold text-ink">{t("OUTCOME.SUBTITLE")}</legend>
               <div className="grid gap-2">
                 {FINISH_OUTCOMES.map((outcome, index) => (
-                  <label key={outcome} className="flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50">
-                    <input type="radio" name="outcome" value={outcome} defaultChecked={index === 0} className="h-5 w-5 accent-brand-600" required />
+                  <label key={outcome} className="flex min-h-12 items-center gap-3 rounded-xl border border-line px-3 has-[:checked]:border-teal has-[:checked]:bg-teal-50">
+                    <input type="radio" name="outcome" value={outcome} defaultChecked={index === 0} className="h-5 w-5 accent-teal" required />
                     <span className="text-sm text-ink">{t(`TECH.OUTCOME_${outcome}`)}</span>
                   </label>
                 ))}
@@ -111,34 +114,36 @@ export default async function TechJobPage({ params }: { params: Promise<{ id: st
             </div>
             <div>
               <label htmlFor="finish-notes" className="mb-1 block text-sm font-medium text-ink">{t("OUTCOME.NOTES")}</label>
-              <textarea id="finish-notes" name="notes" rows={3} maxLength={4000} className="block w-full rounded-lg border border-line-strong px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600" />
+              <textarea id="finish-notes" name="notes" rows={3} maxLength={4000} className="block w-full rounded-lg border border-line-strong px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal" />
             </div>
           </TechActionForm>
         ) : (
-          <p className="flex items-center gap-2 text-sm text-success">
-            <CheckCircleIcon />
-            {t("TECH.VISIT_DONE")}
-          </p>
+          (NextStep({ job, t, finishInline: true }) ?? (
+            <p className="flex items-center gap-2 text-sm font-medium text-success">
+              <CheckCircleIcon />
+              {t("TECH.VISIT_DONE")}
+            </p>
+          ))
         )}
       </section>
 
-      <section className="space-y-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">{t("JOBS.ADDRESS")}</h2>
+      <section className="space-y-3 rounded-panel border border-line bg-surface p-4">
+        <h2 className="text-sm font-semibold text-ink-muted">{t("JOBS.ADDRESS")}</h2>
         {job.address ? (
           <div className="text-base text-ink">
             <p><bdi>{job.address.line1}</bdi></p>
             <p className="text-ink-muted">{[job.address.city, job.address.region, job.address.postalCode].filter(Boolean).join(", ")}</p>
-            {job.address.accessInstructions ? <p dir="auto" className="rtl:text-right mt-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">{job.address.accessInstructions}</p> : null}
+            {job.address.accessInstructions ? <p dir="auto" className="mt-2 rounded-lg bg-sun-soft px-3 py-2 text-sm text-sun-ink rtl:text-right">{job.address.accessInstructions}</p> : null}
           </div>
         ) : null}
         <p className="text-sm text-ink">{job.customerName}</p>
         <ContactButtons job={job} t={t} />
       </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <section className="rounded-panel border border-line bg-surface p-4">
         <TechActionForm action={addNoteAction} hidden={hidden} variant="secondary" submitLabel={t("TECH.SAVE_NOTE")} pendingLabel={busy} submitIcon={<NoteIcon />} className="space-y-3">
           <label htmlFor="note-body" className="block text-sm font-semibold text-ink">{t("TECH.ADD_NOTE")}</label>
-          <textarea id="note-body" name="body" rows={3} required maxLength={4000} placeholder={t("TECH.NOTE_PLACEHOLDER")} className="block w-full rounded-lg border border-line-strong px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600" />
+          <textarea id="note-body" name="body" rows={3} required maxLength={4000} placeholder={t("TECH.NOTE_PLACEHOLDER")} className="block w-full rounded-lg border border-line-strong px-3 py-2 text-base text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal" />
         </TechActionForm>
       </section>
     </div>

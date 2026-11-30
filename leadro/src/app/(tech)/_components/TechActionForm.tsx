@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, type ReactNode } from "react";
-import { buttonClass, cx, type ButtonVariant } from "@/components/ui";
+import { buttonClass, cx, type ButtonSize, type ButtonVariant } from "@/components/ui";
 import { FormAlert } from "../../_components/FormAlert";
 import { INITIAL_FORM_STATE, type FormState } from "../../_lib/form-state";
 
@@ -20,7 +20,13 @@ export interface TechActionFormProps {
   /** Shown on the button while the action runs. */
   pendingLabel: string;
   submitIcon?: ReactNode;
+  /** Default `primary`: the yellow step button. */
   variant?: ButtonVariant;
+  /** Default `lg` (56 px, a thumb-sized target). */
+  size?: ButtonSize;
+  /** Default true: the button spans the width of the screen. */
+  fullWidth?: boolean;
+  buttonClassName?: string;
   className?: string;
 }
 
@@ -32,7 +38,7 @@ const POSITION_TIMEOUT_MS = 8000;
  * asked, the device position: `latitude`/`longitude`/`accuracy`/`deviceTime`, or `exception` = PERMISSION_DENIED /
  * GPS_DISABLED / POOR_SIGNAL when the browser cannot give one. The server decides what that means.
  */
-export function TechActionForm({ action, withLocation, hidden, children, submitLabel, pendingLabel, submitIcon, variant = "primary", className }: TechActionFormProps) {
+export function TechActionForm({ action, withLocation, hidden, children, submitLabel, pendingLabel, submitIcon, variant = "primary", size = "lg", fullWidth = true, buttonClassName, className }: TechActionFormProps) {
   const [state, formAction, isPending] = useActionState(action, INITIAL_FORM_STATE);
   const formRef = useRef<HTMLFormElement>(null);
   const located = useRef(false);
@@ -94,7 +100,7 @@ export function TechActionForm({ action, withLocation, hidden, children, submitL
           <FormAlert tone="success">{state.success}</FormAlert>
         </div>
       ) : null}
-      <button type="submit" disabled={isPending} className={cx(buttonClass(variant, "lg"), "w-full")}>
+      <button type="submit" disabled={isPending} className={cx(buttonClass(variant, size), fullWidth && "w-full", buttonClassName)}>
         {submitIcon}
         {isPending ? pendingLabel : submitLabel}
       </button>

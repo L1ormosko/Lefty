@@ -10,11 +10,11 @@ export default async function TechMePage() {
   const identity = await loadAccountSummary(actor);
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold text-ink">{t("TECH.TAB_ME")}</h1>
-      <section className="rounded-2xl border border-line bg-surface p-2 shadow-card">
+      <h1 className="-mx-4 bg-deep px-4 pb-5 pt-2 text-2xl font-semibold text-white">{t("TECH.TAB_ME")}</h1>
+      <section className="rounded-panel border border-line bg-surface p-2">
         <UserProfileCard name={identity.displayName} email={identity.email} subtitle={identity.tenantName} />
       </section>
-      <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4 shadow-card">
+      <section className="flex items-center justify-between gap-3 rounded-panel border border-line bg-surface p-4">
         <span className="text-sm font-medium text-ink">{t("COMMON.LANGUAGE")}</span>
         <LocaleSwitcherForPage />
       </section>
