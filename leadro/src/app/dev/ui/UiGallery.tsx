@@ -6,17 +6,19 @@ import {
   Badge,
   BriefcaseIcon,
   Card,
-  ClockIcon,
   HomeIcon,
   Menu,
   MenuItem,
   PageHeader,
   RouteIcon,
   SkeletonList,
-  StatCard,
+  Pill,
+  SegmentBar,
+  SunMark,
   Tabs,
+  TopNavLink,
+  Wordmark,
   Toolbar,
-  AlertTriangleIcon,
   AuditTimeline,
   Checkbox,
   ConfirmDialog,
@@ -74,11 +76,53 @@ export function UiGallery({ dir }: { dir: "ltr" | "rtl" }) {
 
   return (
     <div className="space-y-8">
-      <PageHeader eyebrow="Monday, 30 November" title="Good morning, Dana" description="Page header with one primary action." actions={<button type="button" className={buttonClasses.primary}>New job</button>} />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Jobs today" value="18" hint="6 in progress" icon={<BriefcaseIcon />} tone="brand" href="#" />
-        <StatCard label="Running late" value="2" hint="Window passed, not arrived" icon={<ClockIcon />} tone="warning" />
-        <StatCard label="Unassigned" value="4" icon={<AlertTriangleIcon />} tone="danger" />
+      <div className="overflow-hidden rounded-panel border border-line">
+        <TopNav
+          start={<Wordmark />}
+          center={
+            <nav aria-label="Demo sections" className="flex gap-1">
+              <TopNavLink href="#" isCurrent>Today</TopNavLink>
+              <TopNavLink href="#">Dispatch</TopNavLink>
+              <TopNavLink href="#">Jobs</TopNavLink>
+            </nav>
+          }
+          end={<button type="button" className={buttonClasses.onDark}>Rachel</button>}
+        />
+        <div className="flex items-center gap-4 bg-surface p-4">
+          <Wordmark tone="dark" />
+          <SunMark size={32} />
+          <span className="text-sm text-ink-muted">Wordmark on white, the sun mark alone (favicon shape).</span>
+        </div>
+      </div>
+      <PageHeader eyebrow="Monday, November 30" title="34 visits today, 10 still without a technician." description="Page header with one primary (sun) action." actions={<button type="button" className={buttonClasses.primary}>Assign today’s work</button>} />
+      <Card title="Progress of the day">
+        <p className="text-[2rem] font-semibold leading-none">11 / 34</p>
+        <SegmentBar
+          className="mt-4"
+          label="11 of 34 done, 4 in the field, 9 planned, 10 without a technician"
+          segments={[
+            { id: "done", label: "Done", value: 11, display: "11", colorClass: "bg-teal" },
+            { id: "field", label: "In the field", value: 4, display: "4", colorClass: "bg-sun" },
+            { id: "planned", label: "Planned", value: 9, display: "9", colorClass: "bg-teal-200" },
+            { id: "none", label: "No technician", value: 10, display: "10", colorClass: "bg-coral" },
+          ]}
+        />
+      </Card>
+      <div className="flex flex-wrap items-center gap-2">
+        <Pill tone="done">Completed</Pill>
+        <Pill tone="field">In progress</Pill>
+        <Pill tone="problem">25 min late</Pill>
+        <Pill tone="planned">Scheduled</Pill>
+        <Pill tone="idle">Cancelled</Pill>
+        {(["bg-kind-1", "bg-kind-2", "bg-kind-3", "bg-kind-4", "bg-kind-5", "bg-kind-6"] as const).map((kind) => (
+          <span key={kind} aria-hidden="true" className={`h-8 w-1 rounded-full ${kind}`} />
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={buttonClasses.primary}>Primary</button>
+        <button type="button" className={buttonClasses.secondary}>Secondary</button>
+        <button type="button" className={buttonClasses.ghost}>Ghost</button>
+        <button type="button" className={buttonClasses.danger}>Danger</button>
       </div>
       <Card title="Card title" description="Card description" action={<Badge variant="brand">3</Badge>}>
         <div className="flex flex-wrap items-center gap-3">
