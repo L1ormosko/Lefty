@@ -7,14 +7,12 @@ import { formatClockRange, formatDateTimeShort, formatShortDate } from "../../..
 import { addressQuery, endOf, startOf } from "../../../_lib/job-rows";
 import type { JobDetail } from "../../_lib/job-detail";
 
-function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+/** One fact of the job: a quiet label column and the value, rows separated by a hairline (no icon tiles). */
+function Section({ title, children }: { icon?: ReactNode; title: string; children: ReactNode }) {
   return (
-    <section className="flex gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-sunken text-ink-muted">{icon}</span>
-      <div className="min-w-0 flex-1">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">{title}</h3>
-        <div className="mt-1 text-sm text-ink">{children}</div>
-      </div>
+    <section className="grid gap-1 border-t border-line pt-3 first:border-t-0 first:pt-0 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
+      <h3 className="text-sm text-ink-muted">{title}</h3>
+      <div className="min-w-0 text-sm text-ink">{children}</div>
     </section>
   );
 }
@@ -27,7 +25,7 @@ export function JobDetailPanel({ detail, t, locale, timeZone }: { detail: JobDet
   const late = minutesLate({ status: job.status, start }, new Date());
   const hidden = t("ADMIN.HIDDEN_FIELD");
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <Section icon={<CalendarIcon />} title={t("JOBS.WHEN")}>
         {start && end ? (
           <p className="flex flex-wrap items-center gap-2">
@@ -45,7 +43,7 @@ export function JobDetailPanel({ detail, t, locale, timeZone }: { detail: JobDet
       <Section icon={<UserIcon />} title={t("JOBS.CUSTOMER")}>
         <p className="font-medium">{job.customerName ?? hidden}</p>
         {job.customerPhone ? (
-          <a href={`tel:${job.customerPhone}`} className="mt-0.5 inline-flex items-center gap-1.5 text-brand-700 hover:underline" dir="ltr">
+          <a href={`tel:${job.customerPhone}`} className="mt-0.5 inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline" dir="ltr">
             <PhoneIcon width={14} height={14} />
             {job.customerPhone}
           </a>
@@ -59,8 +57,8 @@ export function JobDetailPanel({ detail, t, locale, timeZone }: { detail: JobDet
             <p className="text-ink-muted">
               {[job.address.city, job.address.region, job.address.postalCode].filter(Boolean).join(", ")}
             </p>
-            {job.address.accessInstructions ? <p dir="auto" className="rtl:text-right mt-1 rounded-lg bg-warning-soft px-3 py-2 text-xs text-warning">{job.address.accessInstructions}</p> : null}
-            <a className="mt-1 inline-block text-sm text-brand-700 hover:underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressQuery(job.address))}`} target="_blank" rel="noreferrer">
+            {job.address.accessInstructions ? <p dir="auto" className="mt-1 rounded-lg bg-sun-soft px-3 py-2 text-xs text-sun-ink rtl:text-right">{job.address.accessInstructions}</p> : null}
+            <a className="mt-1 inline-block text-sm font-medium text-teal-700 hover:underline" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressQuery(job.address))}`} target="_blank" rel="noreferrer">
               {t("JOBS.OPEN_IN_MAPS")}
             </a>
           </>
@@ -94,8 +92,8 @@ export function JobDetailPanel({ detail, t, locale, timeZone }: { detail: JobDet
         </Section>
       ) : null}
 
-      <section>
-        <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-ink-subtle">{t("JOBS.TIMELINE")}</h3>
+      <section className="!mt-6 border-t border-line pt-5">
+        <h3 className="mb-3 text-sm font-semibold text-ink">{t("JOBS.TIMELINE")}</h3>
         {detail.trail.length === 0 ? (
           <p className="text-sm text-ink-muted">{t("JOBS.TIMELINE_EMPTY")}</p>
         ) : (

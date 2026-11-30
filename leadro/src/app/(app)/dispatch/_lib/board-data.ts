@@ -5,6 +5,7 @@ import { listJobs, listJobsQuerySchema } from "@/server/jobs";
 import { listShifts, listShiftsQuerySchema } from "@/server/shifts";
 import { localDay } from "../../../_lib/format";
 import { loadEmployeeNames, startOf, toJobRows, type JobRow } from "../../../_lib/job-rows";
+import { lanesFromJobs, type DayLane } from "../../_components/DayTimeline";
 
 /**
  * The dispatch board's read model (§5.5): unassigned work, today's work per technician, who is on shift, and for the
@@ -12,12 +13,8 @@ import { loadEmployeeNames, startOf, toJobRows, type JobRow } from "../../../_li
  * with the viewer's actor; nothing is ranked or filtered here beyond grouping rows by technician.
  */
 
-export interface TechnicianLane {
-  employeeId: string;
-  name: string;
-  onShift: boolean;
-  jobs: JobRow[];
-}
+/** A technician's row on the board's timeline (the shared Home / dispatch lane). */
+export type TechnicianLane = DayLane;
 
 export interface SelectedJob {
   job: JobRow;
@@ -52,7 +49,7 @@ async function loadSelected(actor: Actor, job: JobRow, names: Map<string, string
   };
 }
 
-export async function loadBoard(actor: Actor, timeZone: string, selectedJobId: string | undefined, now: Date = new Date()): Promise<BoardData> {
+export async function loadBoard(actor: Actor, timeZone: string, selectedJobId: string | undefined, now: Date = new Date(), locale?: string): Promise<BoardData> {
   const day = localDay(timeZone, now);
   const names = await loadEmployeeNames(actor);
   const [todayPage, unassignedPage, shifts] = await Promise.all([
@@ -64,16 +61,7 @@ export async function loadBoard(actor: Actor, timeZone: string, selectedJobId: s
   const onShift = new Set((shifts?.data ?? []).map((shift) => String(shift.employeeId)));
 
   // A lane per technician with work today or an open shift, sorted by name; jobs in time order.
-  const laneIds = new Set([...today.flatMap((job) => job.assigneeIds), ...onShift]);
-  const lanes = [...laneIds]
-    .filter((id) => names.has(id))
-    .map((id) => ({
-      employeeId: id,
-      name: names.get(id) as string,
-      onShift: onShift.has(id),
-      jobs: today.filter((job) => job.assigneeIds.includes(id)).sort((a, b) => (startOf(a)?.getTime() ?? 0) - (startOf(b)?.getTime() ?? 0)),
-    }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const lanes = lanesFromJobs(today, names, onShift, locale);
 
   const sortedUnassigned = unassigned.sort((a, b) => (startOf(a)?.getTime() ?? Infinity) - (startOf(b)?.getTime() ?? Infinity));
   const selectedRow = selectedJobId ? (sortedUnassigned.find((job) => job.id === selectedJobId) ?? today.find((job) => job.id === selectedJobId)) : sortedUnassigned[0];

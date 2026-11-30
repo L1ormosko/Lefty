@@ -1,4 +1,4 @@
-import { AlertTriangleIcon, Avatar, Badge, Card, CheckIcon, InfoIcon, SparkIcon, TextInput } from "@/components/ui";
+import { AlertTriangleIcon, Avatar, Badge, Card, CheckIcon, InfoIcon, TextInput } from "@/components/ui";
 import type { TranslateFn } from "@/lib/i18n";
 import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
@@ -31,7 +31,7 @@ export function RecommendationPanel({ selected, names, t }: { selected: Selected
     >
       {assisted && recommendation ? (
         recommendation.candidates.length === 0 ? (
-          <p className="flex gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+          <p className="flex gap-2 rounded-lg bg-sun-soft px-3 py-2 text-sm text-sun-ink">
             <AlertTriangleIcon className="mt-0.5 shrink-0" />
             {t("DISPATCH.NO_ELIGIBLE")}
           </p>
@@ -41,14 +41,14 @@ export function RecommendationPanel({ selected, names, t }: { selected: Selected
               const name = names.get(candidate.employeeId) ?? t("ADMIN.HIDDEN_FIELD");
               const top = index === 0;
               return (
-                <li key={candidate.employeeId} className={top ? "rounded-xl border-2 border-brand-200 bg-brand-50/40 p-4" : "rounded-xl border border-line p-4"}>
+                <li key={candidate.employeeId} className={top ? "rounded-lg border border-teal bg-teal-50/50 p-4" : "rounded-lg border border-line p-4"}>
                   <div className="flex items-center gap-3">
                     <Avatar name={name} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{name}</p>
                       <p className="text-xs text-ink-muted">{t("DISPATCH_BOARD.RANK_SCORE", { rank: candidate.rank, score: candidate.score })}</p>
                     </div>
-                    {top ? <Badge variant="brand" icon={<SparkIcon width={12} height={12} />}>{t("DISPATCH_BOARD.BEST_MATCH")}</Badge> : null}
+                    {top ? <Badge variant="brand">{t("DISPATCH_BOARD.BEST_MATCH")}</Badge> : null}
                   </div>
                   <ul className="mt-3 space-y-1.5">
                     {candidate.factors.map((factor) => (
@@ -90,14 +90,14 @@ export function RecommendationPanel({ selected, names, t }: { selected: Selected
         <div className="space-y-3">
           {assisted ? <p className="text-sm text-ink-muted">{t("DISPATCH_BOARD.NO_RECOMMENDATION_YET")}</p> : null}
           {selected.eligible.length === 0 ? (
-            <p className="flex gap-2 rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning">
+            <p className="flex gap-2 rounded-lg bg-sun-soft px-3 py-2 text-sm text-sun-ink">
               <AlertTriangleIcon className="mt-0.5 shrink-0" />
               {t("JOBS.NO_ELIGIBLE")}
             </p>
           ) : (
             <>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">{t("DISPATCH.ELIGIBLE_NOW")}</p>
-              <ul className="divide-y divide-line rounded-xl border border-line">
+              <p className="text-sm font-semibold text-ink-muted">{t("DISPATCH.ELIGIBLE_NOW")}</p>
+              <ul className="divide-y divide-line rounded-lg border border-line">
                 {selected.eligible.slice(0, 6).map((entry) => (
                   <li key={entry.id} className="flex items-center gap-3 px-3 py-2.5">
                     <Avatar name={entry.name} size="sm" />

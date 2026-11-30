@@ -43,7 +43,7 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
   const filtered = Object.values(keep).some(Boolean);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-[86rem] space-y-5">
       <PageHeader title={t("NAV.JOBS")} description={t("JOBS.INTRO")} actions={<a href="/dispatch" className={buttonClass("primary")}>{t("HOME.OPEN_DISPATCH")}</a>} />
 
       <Tabs
