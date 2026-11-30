@@ -74,10 +74,20 @@ export function localDay(timeZone: string, now: Date = new Date(), offsetDays = 
   return { isoDate, start: new Date(startOfLocalDay(isoDate, timeZone)), end: new Date(endOfLocalDay(isoDate, timeZone)) };
 }
 
-/** Morning / afternoon / evening greeting key for the viewer's local hour. */
-export function greetingKey(timeZone: string, now: Date = new Date()): "HOME.GREETING_MORNING" | "HOME.GREETING_AFTERNOON" | "HOME.GREETING_EVENING" {
-  const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone }).format(now));
-  if (hour < 12) return "HOME.GREETING_MORNING";
-  if (hour < 18) return "HOME.GREETING_AFTERNOON";
-  return "HOME.GREETING_EVENING";
+/**
+ * Catalog suffix of a counted phrase. Our three languages need two forms: ONE ("1 visit", "ביקור אחד") and OTHER
+ * ("{count} visits"). Hebrew's dual ("שני ביקורים") reads fine as "2 ביקורים" on screen, so it uses OTHER.
+ */
+export type PluralForm = "ONE" | "OTHER";
+
+/** Which plural form of a counted phrase to use (CLDR rules via Intl.PluralRules). Keys end in `_ONE` / `_OTHER`. */
+export function pluralForm(count: number, locale: string): PluralForm {
+  return new Intl.PluralRules(asLocale(locale)).select(count) === "one" ? "ONE" : "OTHER";
+}
+
+/** Hours since local midnight (fractional) of an instant in `zone` (timelines). */
+export function localHours(date: Date, zone: string): number {
+  const parts = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "numeric", hourCycle: "h23", timeZone: zone }).formatToParts(date);
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+  return value("hour") + value("minute") / 60;
 }

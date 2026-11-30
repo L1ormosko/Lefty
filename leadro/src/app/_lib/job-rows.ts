@@ -33,6 +33,8 @@ export interface JobRow {
   scheduledEnd: Date | null;
   timeZone: string | null;
   orgUnitId: string | null;
+  /** The job type, for its colour bar (display only). */
+  jobTypeId: string | null;
   customerId: string | null;
   customerName: string | null;
   customerPhone: string | null;
@@ -128,6 +130,7 @@ export async function toJobRows(actor: Actor, jobs: Array<Record<string, unknown
       scheduledEnd: asDate(job.scheduledEndAt),
       timeZone: asString(job.timeZone),
       orgUnitId: asString(job.orgUnitId),
+      jobTypeId: asString(job.jobTypeId),
       customerId: asString(job.customerId),
       customerName: customer?.name ?? null,
       customerPhone: customer?.phone ?? null,
