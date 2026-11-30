@@ -29,3 +29,12 @@ clear, friendly and pleasant to look at on the other.
    (payments, refunds, approvals, reconciliation), Employees/Training/Development, Dashboards & Reports,
    Admin. Technician app: schedule, shift start/end, arrival, completion form, outcome, offline banner.
 3. E2E happy paths for each workspace (Playwright), visual check in EN/HE, mobile viewport.
+
+## Visual direction (manager ruling 2026-11-30; owner may change)
+Owner feedback: "it must not look like AI made it". Three directions were mocked (`docs/ui-directions/`:
+a-control, b-paper, c-brand). Chosen: **C as the identity** — deep teal `#0e3b43` / teal `#14707a`, sun yellow
+`#ffc93c` for the one primary action, coral `#ef6b4d` for problems, Rubik for Latin + Hebrew, a deep header band
+on the home page — **plus A's per-technician day timeline** (home + dispatch) **plus B's one plain sentence
+summarising the day**. Avoid the generic AI look: no row of identical icon-chip stat cards, no "Good morning, X"
+hero, no Inter/blue-600, no decorative emoji, no gradients; use a real wordmark, borders over shadows,
+tabular numbers, colour-coded job types, domain visuals (timeline, progress bar of the day).

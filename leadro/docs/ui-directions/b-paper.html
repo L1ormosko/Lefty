@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf8f2;--ink:#1f1d1a;--muted:#736d63;--rule:#ddd5c6;--green:#1f5c46;--green-soft:#e6efe9;--red:#a2361f}
+*{box-sizing:border-box;margin:0}
+body{font-family:Assistant,sans-serif;background:var(--paper);color:var(--ink);font-size:15px}
+.serif{font-family:"Frank Ruhl Libre",serif}
+header{display:flex;align-items:center;gap:36px;padding:0 48px;height:64px;border-bottom:2px solid var(--ink)}
+.logo{font-family:"Frank Ruhl Libre",serif;font-weight:900;font-size:24px;letter-spacing:.5px}
+.logo i{font-style:normal;color:var(--green)}
+nav{display:flex;gap:26px;font-weight:600}
+nav span{padding:21px 0;color:var(--muted)}
+nav span.on{color:var(--ink);border-bottom:3px solid var(--green)}
+header .sp{flex:1}
+.search{border-bottom:1px solid var(--ink);padding:4px 2px;width:240px;color:var(--muted)}
+.page{padding:34px 48px;display:grid;grid-template-columns:1.5fr 1fr;gap:56px}
+.kicker{color:var(--green);font-weight:700;letter-spacing:1px;font-size:13px}
+h1{font-family:"Frank Ruhl Libre",serif;font-size:42px;font-weight:700;line-height:1.1;margin:6px 0 10px}
+.lede{color:var(--muted);font-size:17px;max-width:560px}
+.lede b{color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--rule);margin:28px 0}
+.figs div{padding:14px 0 14px 12px}
+.figs b{display:block;font-family:"Frank Ruhl Libre",serif;font-size:38px;font-weight:500;line-height:1}
+.figs span{color:var(--muted);font-size:13px}
+.figs .red b{color:var(--red)}
+h2{font-family:"Frank Ruhl Libre",serif;font-size:22px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-family:Assistant;font-size:13px;color:var(--muted);font-weight:400}
+table{width:100%;border-collapse:collapse}
+td{padding:11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.t{width:70px;font-weight:700;font-variant-numeric:tabular-nums}
+td .d{color:var(--muted);font-size:13px}
+.st{font-size:13px;font-weight:600}
+.st.go{color:var(--green)}.st.wait{color:var(--muted)}.st.late{color:var(--red)}
+.note{background:var(--green-soft);padding:18px 20px;margin-bottom:28px;border-right:4px solid var(--green)}
+.note b{font-family:"Frank Ruhl Libre",serif;font-size:18px}
+.todo li{list-style:none;padding:12px 0;border-bottom:1px solid var(--rule);display:flex;gap:12px}
+.todo{padding:0}
+.box{width:16px;height:16px;border:1.5px solid var(--ink);margin-top:3px;flex:none}
+.todo .d{color:var(--muted);font-size:13px}
+.todo a{margin-inline-start:auto;color:var(--green);font-weight:700;white-space:nowrap}
+</style></head><body>
+<header><div class="logo">Leadro<i>.</i></div>
+ <nav><span class="on">היום</span><span>שיבוץ</span><span>עבודות</span><span>לידים</span><span>לקוחות</span><span>כספים</span><span>צוות</span></nav>
+ <div class="sp"></div><div class="search">חיפוש…</div><span style="font-weight:600">רחל מורגן</span></header>
+<div class="page">
+ <section>
+  <div class="kicker">יום ראשון · 29 בנובמבר</div>
+  <h1 class="serif">34 ביקורים היום,<br>עשרה עוד בלי טכנאי.</h1>
+  <p class="lede">שני טכנאים מאחרים כרגע באוסטין. <b>ג׳יימס</b> סיים את הבוקר מוקדם ויכול לקחת עבודה נוספת לפני 12:00.</p>
+  <div class="figs">
+   <div><b>34</b><span>ביקורים</span></div>
+   <div class="red"><b>10</b><span>ללא טכנאי</span></div>
+   <div><b>11</b><span>הושלמו</span></div>
+   <div><b>$12.4K</b><span>נמכר היום</span></div>
+  </div>
+  <h2>הבוקר בשטח <small>עודכן לפני דקה</small></h2>
+  <table>
+   <tr><td class="t">08:00</td><td>תרמוסטט לא מגיב<div class="d">5872 Oak Lawn Ave, דאלאס · ג׳יימס כהן</div></td><td class="st go">הושלם</td></tr>
+   <tr><td class="t">10:00</td><td>מזגן לא מקרר<div class="d">אוסטין · ג׳יימס כהן</div></td><td class="st late">איחור 25 דק׳</td></tr>
+   <tr><td class="t">10:00</td><td>דליפה מתחת לכיור<div class="d">מיאמי · ליה חדד</div></td><td class="st go">בעבודה</td></tr>
+   <tr><td class="t">11:00</td><td>צנרת באמבטיה<div class="d">5105 Coral Way, מיאמי · דניאל אוחיון</div></td><td class="st wait">בדרך</td></tr>
+   <tr><td class="t">12:00</td><td>דליפה בכיור המטבח<div class="d">אורלנדו · טרם שובץ</div></td><td class="st late">ללא טכנאי</td></tr>
+  </table>
+ </section>
+ <aside>
+  <div class="note"><b>שווה לבדוק</b><p style="margin-top:6px">3 לקוחות ויתרו השבוע בגלל מחיר. שניים מהם עדיין פתוחים לשיחה חוזרת.</p></div>
+  <h2>על השולחן שלך <small>6</small></h2>
+  <ul class="todo">
+   <li><span class="box"></span><div>לשבץ את #69 דליפה בכיור<div class="d">אורלנדו · 12:00 · עדיפות גבוהה</div></div><a>שבץ ←</a></li>
+   <li><span class="box"></span><div>לשבץ את #57 מדיח לא מנקז<div class="d">מיאמי · 12:00</div></div><a>שבץ ←</a></li>
+   <li><span class="box"></span><div>להתקשר ללקוח של #71<div class="d">הטכנאי מאחר 25 דקות</div></div><a>התקשר ←</a></li>
+   <li><span class="box"></span><div>לאשר זיכוי של $25<div class="d">ביקשה נועה · הגעה מאוחרת</div></div><a>אשר ←</a></li>
+   <li><span class="box"></span><div>שיחה חוזרת: הצעה של $1,850<div class="d">ויתר בגלל מחיר · עד 14:00</div></div><a>פתח ←</a></li>
+  </ul>
+ </aside>
+</div></body></html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0e3b43;--teal:#14707a;--sun:#ffc93c;--coral:#ef6b4d;--bg:#eef2f1;--ink:#10272b;--muted:#5d7176;--line:#d6dfdd}
+*{box-sizing:border-box;margin:0}
+body{font-family:Rubik,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.band{background:var(--deep);color:#fff;padding:0 32px 76px}
+.bar{display:flex;align-items:center;gap:28px;height:62px}
+.logo{font-weight:800;font-size:22px;display:flex;align-items:center;gap:8px}
+.logo span{width:22px;height:22px;border-radius:50% 50% 50% 4px;background:var(--sun)}
+.bar nav{display:flex;gap:6px}
+.bar nav b{padding:7px 14px;border-radius:20px;font-weight:500;color:#b9d3d6}
+.bar nav b.on{background:rgba(255,255,255,.12);color:#fff}
+.bar .sp{flex:1}
+.q{background:rgba(255,255,255,.1);border-radius:20px;padding:8px 16px;width:260px;color:#9cbfc3}
+.hello{display:flex;align-items:flex-end;justify-content:space-between;margin-top:22px}
+.hello h1{font-size:30px;font-weight:700}
+.hello p{color:#b9d3d6;margin-top:4px}
+.cta{background:var(--sun);color:var(--deep);font-weight:700;padding:11px 20px;border-radius:24px}
+.wrap{padding:0 32px;margin-top:-56px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.tile{background:#fff;border-radius:14px;padding:18px;border:1px solid var(--line)}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:0;padding:0;overflow:hidden;align-items:start}
+.kpis>div{padding:18px 22px;border-inline-start:1px solid var(--line)}
+.kpis>div:first-child{border:0}
+.kpis b{font-size:34px;font-weight:700;display:block}
+.kpis span{color:var(--muted)}
+.bar2{height:10px;border-radius:6px;background:#e3ecea;display:flex;overflow:hidden;margin-top:10px}
+.bar2 i{display:block;height:100%}
+.legend{display:flex;gap:14px;margin-top:8px;color:var(--muted);font-size:12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-inline-end:4px}
+.hot b{color:var(--coral)}
+.left{grid-column:span 7}.right{grid-column:span 5}
+h3{font-size:16px;font-weight:600;margin-bottom:12px;display:flex;justify-content:space-between}
+h3 small{color:var(--muted);font-weight:400}
+.job{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.job .h{font-weight:700;font-size:15px}
+.job .d{color:var(--muted);font-size:12px;margin-top:2px}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:14px}
+.p-done{background:#dff3ea;color:#18694a}.p-go{background:#fff1c7;color:#7b5800}.p-late{background:#fde3dc;color:#a23a20}.p-new{background:#e3ecea;color:var(--muted)}
+.type{width:4px;height:34px;border-radius:2px;display:inline-block;margin-inline-end:8px;vertical-align:middle}
+.ask{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:#f6f9f8;margin-bottom:8px}
+.ask .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.ask .m{flex:1}.ask .d{color:var(--muted);font-size:12px}
+.ask a{color:var(--teal);font-weight:700}
+</style></head><body>
+<div class="band">
+ <div class="bar"><div class="logo"><span></span>leadro</div>
+  <nav><b class="on">היום</b><b>שיבוץ</b><b>עבודות</b><b>לידים</b><b>לקוחות</b><b>כספים</b><b>צוות</b></nav>
+  <div class="sp"></div><div class="q">חיפוש</div><b>רחל</b></div>
+ <div class="hello"><div><h1>יום ראשון, 29 בנובמבר</h1><p>12 טכנאים בשטח · 5 סניפים · טקסס ופלורידה</p></div><div class="cta">+ עבודה חדשה</div></div>
+</div>
+<div class="wrap">
+ <div class="tile kpis">
+  <div><span>ההתקדמות של היום</span><b>11 / 34</b>
+   <div class="bar2"><i style="width:32%;background:var(--teal)"></i><i style="width:12%;background:var(--sun)"></i><i style="width:26%;background:#9cb8bb"></i><i style="width:30%;background:var(--coral)"></i></div>
+   <div class="legend"><span><i style="background:var(--teal)"></i>הושלמו 11</span><span><i style="background:var(--sun)"></i>בשטח 4</span><span><i style="background:#9cb8bb"></i>מתוכננים 9</span><span><i style="background:var(--coral)"></i>ללא טכנאי 10</span></div></div>
+  <div class="hot"><b>10</b><span>מחכים לשיבוץ</span></div>
+  <div class="hot"><b>2</b><span>באיחור עכשיו</span></div>
+  <div><b>$12,480</b><span>נמכר היום</span></div>
+ </div>
+ <div class="tile left">
+  <h3>בשטח עכשיו <small>10:40</small></h3>
+  <div class="job"><div class="h">08:00</div><div><span class="type" style="background:var(--teal)"></span>תרמוסטט לא מגיב<div class="d">ג׳יימס כהן · דאלאס</div></div><span class="pill p-done">הושלם</span></div>
+  <div class="job"><div class="h">10:00</div><div><span class="type" style="background:var(--teal)"></span>מזגן לא מקרר<div class="d">ג׳יימס כהן · אוסטין</div></div><span class="pill p-late">איחור 25 דק׳</span></div>
+  <div class="job"><div class="h">10:00</div><div><span class="type" style="background:#5a7fd6"></span>דליפה מתחת לכיור<div class="d">ליה חדד · מיאמי</div></div><span class="pill p-go">בעבודה</span></div>
+  <div class="job"><div class="h">11:00</div><div><span class="type" style="background:#5a7fd6"></span>צנרת באמבטיה<div class="d">דניאל אוחיון · מיאמי</div></div><span class="pill p-go">בדרך</span></div>
+  <div class="job"><div class="h">12:00</div><div><span class="type" style="background:#a46bd1"></span>מדיח לא מנקז<div class="d">מיאמי · טרם שובץ</div></div><span class="pill p-new">ללא טכנאי</span></div>
+ </div>
+ <div class="tile right">
+  <h3>מחכה לך <small>6</small></h3>
+  <div class="ask"><div class="ic" style="background:var(--coral)">!</div><div class="m">#71 הטכנאי מאחר 25 דק׳<div class="d">להודיע ללקוח באוסטין</div></div><a>התקשר</a></div>
+  <div class="ask"><div class="ic" style="background:var(--teal)">+</div><div class="m">4 עבודות לשיבוץ לפני 13:00<div class="d">אורלנדו, מיאמי, אוסטין</div></div><a>לשיבוץ</a></div>
+  <div class="ask"><div class="ic" style="background:#c89a12">$</div><div class="m">זיכוי $25 מחכה לאישור<div class="d">ביקשה נועה · הגעה מאוחרת</div></div><a>בדוק</a></div>
+  <div class="ask"><div class="ic" style="background:#5a7fd6">↺</div><div class="m">3 לקוחות ויתרו בגלל מחיר<div class="d">שיחה חוזרת עד 14:00</div></div><a>פתח</a></div>
+ </div>
+</div></body></html>

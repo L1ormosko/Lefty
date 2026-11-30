@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#16181d;--muted:#6b6f78;--line:#e4e2dd;--bg:#f4f3f0;--side:#1b1d22;--amber:#e8620c;--amber-soft:#fdeee3;--ok:#2f7d4f;--late:#c2410c}
+*{box-sizing:border-box;margin:0}
+body{font-family:"IBM Plex Sans Hebrew",sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;font-size:14px}
+.num{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+aside{width:212px;background:var(--side);color:#c9cbd1;padding:18px 12px;display:flex;flex-direction:column;gap:2px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;font-size:17px;letter-spacing:.5px;padding:4px 8px 18px}
+.mark{width:26px;height:26px;background:var(--amber);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%)}
+.sec{font-size:11px;color:#7d808a;padding:14px 8px 6px;letter-spacing:.4px}
+aside a{padding:8px 10px;border-radius:4px;color:#c9cbd1;text-decoration:none;display:flex;justify-content:space-between}
+aside a.on{background:#2a2d34;color:#fff;box-shadow:inset -3px 0 0 var(--amber)}
+aside a .c{font-size:12px;color:#8a8d96}
+main{flex:1;display:flex;flex-direction:column}
+.top{height:52px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;padding:0 24px;gap:16px}
+.search{flex:1;max-width:420px;border:1px solid var(--line);padding:7px 12px;color:var(--muted);border-radius:4px}
+.top .sp{flex:1}.who{font-weight:600}
+.wrap{padding:22px 24px;display:grid;grid-template-columns:1fr 340px;gap:20px}
+h1{font-size:20px;font-weight:700}
+.sub{color:var(--muted);margin-top:2px}
+.strip{display:flex;border:1px solid var(--line);background:#fff;margin:16px 0 20px}
+.strip div{flex:1;padding:12px 16px;border-inline-start:1px solid var(--line)}
+.strip div:first-child{border:0}
+.strip b{display:block;font-size:26px;font-weight:600}
+.strip span{color:var(--muted);font-size:12px}
+.strip .alert b{color:var(--late)}
+.panel{background:#fff;border:1px solid var(--line)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600}
+.ph small{color:var(--muted);font-weight:400}
+.tl{padding:10px 16px 16px}
+.hours{display:grid;grid-template-columns:120px repeat(12,1fr);color:var(--muted);font-size:11px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:120px 1fr;align-items:center;height:34px;border-top:1px dashed #eeece8}
+.row .n{font-weight:500}
+.track{position:relative;height:22px}
+.blk{position:absolute;top:0;height:22px;border-radius:3px;font-size:11px;padding:3px 6px;white-space:nowrap;overflow:hidden;color:#fff}
+.b1{background:#3d4350}.b2{background:var(--amber)}.b3{background:#9aa0ab}.b4{background:var(--ok)}
+.now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--late)}
+.list .it{display:flex;gap:10px;padding:10px 16px;border-top:1px solid var(--line);align-items:flex-start}
+.tag{font-size:11px;padding:1px 6px;border:1px solid;border-radius:3px;white-space:nowrap}
+.t-late{color:var(--late);border-color:#f3c6a7;background:#fff7f1}
+.t-un{color:#3d4350;border-color:#cfd2d8}
+.t-ap{color:#7a5a00;border-color:#ecd9a0;background:#fffaeb}
+.it .m{flex:1}.it .m div:last-child{color:var(--muted);font-size:12px;margin-top:2px}
+.it a{color:var(--amber);font-weight:600;text-decoration:none;font-size:13px}
+.btn{background:var(--ink);color:#fff;padding:8px 14px;border-radius:4px;font-weight:600}
+</style></head><body>
+<aside>
+ <div class="brand"><div class="mark"></div>LEADRO</div>
+ <a class="on">היום</a>
+ <div class="sec">תפעול</div>
+ <a>לוח שיבוץ <span class="c num">10</span></a><a>עבודות <span class="c num">34</span></a><a>לידים <span class="c num">6</span></a><a>לקוחות</a><a>שימור <span class="c num">5</span></a>
+ <div class="sec">כספים</div><a>תשלומים</a><a>אישורים <span class="c num">1</span></a>
+ <div class="sec">אנשים</div><a>עובדים</a><a>הדרכות</a>
+</aside>
+<main>
+ <div class="top"><div class="search">חיפוש עבודה, לקוח או טלפון</div><div class="sp"></div><span class="who">רחל מורגן</span></div>
+ <div class="wrap">
+  <section>
+   <div style="display:flex;justify-content:space-between;align-items:flex-end">
+    <div><h1>יום ראשון, 29 בנובמבר</h1><div class="sub">טקסס ופלורידה · 5 סניפים · 12 טכנאים במשמרת</div></div>
+    <div class="btn">לוח שיבוץ</div>
+   </div>
+   <div class="strip">
+    <div><b class="num">34</b><span>ביקורים היום</span></div>
+    <div class="alert"><b class="num">10</b><span>ממתינים לשיבוץ</span></div>
+    <div class="alert"><b class="num">2</b><span>טכנאים באיחור</span></div>
+    <div><b class="num">11</b><span>הושלמו</span></div>
+    <div><b class="num">$12,480</b><span>נמכר היום</span></div>
+   </div>
+   <div class="panel">
+    <div class="ph">היום של הטכנאים <small>07:00–19:00 · עכשיו 10:40</small></div>
+    <div class="tl">
+     <div class="hours"><span></span><span class="num">7</span><span class="num">8</span><span class="num">9</span><span class="num">10</span><span class="num">11</span><span class="num">12</span><span class="num">13</span><span class="num">14</span><span class="num">15</span><span class="num">16</span><span class="num">17</span><span class="num">18</span></div>
+     <div class="row"><span class="n">ג׳יימס כהן</span><div class="track"><div class="blk b4" style="right:8%;width:15%">תרמוסטט · דאלאס</div><div class="blk b2" style="right:25%;width:14%">בדרך · מזגן</div><div class="blk b1" style="right:45%;width:18%">דוד מים</div><div class="now" style="right:30%"></div></div></div>
+     <div class="row"><span class="n">דניאל אוחיון</span><div class="track"><div class="blk b4" style="right:0%;width:14%">מזגן · מיאמי</div><div class="blk b1" style="right:30%;width:16%">צנרת אמבטיה</div><div class="blk b1" style="right:58%;width:16%">מדיח</div><div class="now" style="right:30%"></div></div></div>
+     <div class="row"><span class="n">ליה חדד</span><div class="track"><div class="blk b2" style="right:16%;width:20%">בעבודה · דליפה</div><div class="blk b3" style="right:50%;width:14%">פנוי</div><div class="now" style="right:30%"></div></div></div>
+     <div class="row"><span class="n">מרקוס פרץ</span><div class="track"><div class="blk b1" style="right:33%;width:16%">מזגן מרעיש</div><div class="blk b1" style="right:66%;width:16%">ברז</div><div class="now" style="right:30%"></div></div></div>
+     <div class="row"><span class="n">אנה אורטיז</span><div class="track"><div class="blk b4" style="right:4%;width:12%">תחזוקה</div><div class="blk b1" style="right:41%;width:20%">התקנת מזגן</div><div class="now" style="right:30%"></div></div></div>
+    </div>
+   </div>
+  </section>
+  <section class="panel list">
+   <div class="ph">דורש החלטה <small>8</small></div>
+   <div class="it"><span class="tag t-late">איחור 25 דק׳</span><div class="m"><div>#71 מזגן לא מקרר</div><div>ג׳יימס כהן · אוסטין · 10:00–12:00</div></div><a>התקשר</a></div>
+   <div class="it"><span class="tag t-un">ללא טכנאי</span><div class="m"><div>#69 דליפה בכיור</div><div>אורלנדו · 12:00 · עדיפות גבוהה</div></div><a>שבץ</a></div>
+   <div class="it"><span class="tag t-un">ללא טכנאי</span><div class="m"><div>#57 מדיח לא מנקז</div><div>מיאמי · 12:00</div></div><a>שבץ</a></div>
+   <div class="it"><span class="tag t-un">ללא טכנאי</span><div class="m"><div>#45 מזגן מרעיש</div><div>אוסטין · 13:00</div></div><a>שבץ</a></div>
+   <div class="it"><span class="tag t-ap">ממתין לאישור</span><div class="m"><div>זיכוי $25 ללקוח</div><div>טכנאי הגיע באיחור · ביקשה: נועה</div></div><a>בדוק</a></div>
+   <div class="it"><span class="tag t-un">שימור</span><div class="m"><div>לא נסגר: מחיר גבוה</div><div>הצעה $1,850 · להתקשר עד 14:00</div></div><a>פתח</a></div>
+  </section>
+ </div>
+</main></body></html>
