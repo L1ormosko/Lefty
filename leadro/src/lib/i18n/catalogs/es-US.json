@@ -1857,7 +1857,7 @@
     "HOME.WAITING_UNASSIGNED_OTHER": "{count} trabajos esperando técnico",
     "HOME.WAITING_FIRST_AT": "la primera a las {time}",
     "HOME.OPEN_BOARD": "Abrir el tablero",
-    "DAY.TIMELINE_LEGEND": "7:00 – 19:00 · la línea coral es ahora",
+    "DAY.TIMELINE_LEGEND": "7 a.m. – 7 p.m. · la línea coral es ahora",
     "TECH.SUMMARY_NONE": "No tienes nada asignado hoy.",
     "TECH.SUMMARY_WITH": "{visits}, {detail}.",
     "TECH.SUMMARY_VISITS_ONE": "1 visita hoy",

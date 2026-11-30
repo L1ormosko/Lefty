@@ -69,7 +69,9 @@ export function DayTimeline({ lanes, t, locale, timeZone, now, hrefOf, headingId
   const hours = Array.from({ length: SPAN }, (_, index) => FIRST_HOUR + index);
   const nowOffset = offsetOf(localHours(now, timeZone));
   const nowVisible = nowOffset > 0 && nowOffset < 100;
-  const hourLabel = (hour: number) => formatClock(new Date(Date.UTC(2026, 0, 1, hour)), locale, "UTC").replace(/:00(?=\D|$)/, "").replace(/\s?[AP]M$/i, "");
+  // Just the hour number in the locale's own clock (7 … 6 in en-US and es-US, 7 … 18 in he-IL), no "AM" or ":00".
+  const hourFormat = new Intl.DateTimeFormat(locale, { hour: "numeric", timeZone: "UTC" });
+  const hourLabel = (hour: number) => hourFormat.formatToParts(new Date(Date.UTC(2026, 0, 1, hour))).find((part) => part.type === "hour")?.value ?? String(hour);
 
   return (
     <section aria-labelledby={headingId} className="rounded-panel border border-line bg-surface">

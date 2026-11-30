@@ -96,4 +96,4 @@ export async function redirectOf(fn: () => Promise<unknown>): Promise<string | u
 
 /** `next/font/google`: each font loader returns the class/variable names the root layout puts on <html>. */
 const fakeFont = (name: string) => () => ({ className: `font-${name}`, variable: `font-var-${name}`, style: { fontFamily: name } });
-export const fontModule = { Inter: fakeFont("inter"), Heebo: fakeFont("heebo") };
+export const fontModule = { Rubik: fakeFont("rubik") };
