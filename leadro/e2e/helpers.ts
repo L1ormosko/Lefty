@@ -53,12 +53,21 @@ export async function answerMfaChallenge(page: Page, secretBase32: string): Prom
   await expect(page).toHaveURL(/\/$/);
 }
 
-/** The sidebar links (desktop layout), in page order. */
+/**
+ * Every link of the main navigation (desktop top bar), in page order: the sections in the bar AND the company set-up
+ * screens inside the closed gear menu (hence `a`, not `getByRole("link")`, which skips links that are not shown).
+ */
 export function navigationLinks(page: Page, locale: keyof typeof CATALOGS = "en-US"): Locator {
-  return page.getByRole("navigation", { name: text(locale, "SHELL.MAIN_NAVIGATION") }).getByRole("link");
+  return page.getByRole("navigation", { name: text(locale, "SHELL.MAIN_NAVIGATION") }).locator("a");
 }
 
-/** Paths of the sidebar links, e.g. `["/", "/admin/employees"]`. */
+/** Opens the gear (settings) menu of the top bar, where the company set-up screens are. */
+export async function openSettingsMenu(page: Page, locale: keyof typeof CATALOGS = "en-US"): Promise<void> {
+  const menu = page.getByRole("navigation", { name: text(locale, "SHELL.MAIN_NAVIGATION") }).locator("details");
+  if ((await menu.getAttribute("open")) === null) await menu.locator("summary").click();
+}
+
+/** Paths of the navigation links, e.g. `["/", "/admin/employees"]`. */
 export async function navigationPaths(page: Page, locale: keyof typeof CATALOGS = "en-US"): Promise<string[]> {
   const hrefs = await navigationLinks(page, locale).evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
   return hrefs;

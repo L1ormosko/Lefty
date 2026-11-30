@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { answerMfaChallenge, navigationPaths, submitCredentials, text } from "./helpers";
+import { answerMfaChallenge, navigationPaths, openSettingsMenu, submitCredentials, text } from "./helpers";
 import { readFixture } from "./setup/fixture";
 
 const fixture = readFixture();
@@ -10,27 +10,31 @@ test("the CEO signs in with MFA, sees every admin screen and the whole employee 
 
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(await navigationPaths(page)).toEqual([
+    // The top bar: Today, Dispatch, Jobs, Team, My day (the seeded CEO has an employee record and may record shifts) …
     "/",
-    "/jobs",
     "/dispatch",
-    "/tech", // the seeded CEO has an employee record and may record shifts
+    "/jobs",
+    "/admin/employees",
+    "/tech",
+    // … and the gear menu with the company set-up screens.
     "/admin/company",
     "/admin/organization",
-    "/admin/employees",
     "/admin/users",
     "/admin/roles",
     "/admin/localization",
   ]);
 
+  await openSettingsMenu(page);
   await page.getByRole("link", { name: text("en-US", "NAV.ORGANIZATION"), exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: text("en-US", "ADMIN.ORG_TITLE") })).toBeVisible();
 
-  await page.getByRole("link", { name: text("en-US", "NAV.EMPLOYEES"), exact: true }).click();
+  await page.getByRole("link", { name: text("en-US", "NAV.TEAM"), exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: text("en-US", "ADMIN.EMPLOYEES_TITLE") })).toBeVisible();
   // One body row per employee of the tenant (the header row is not counted).
   await expect(page.getByRole("row")).toHaveCount(fixture.employeeCount + 1);
   await expect(page.getByRole("cell", { name: "E-0001", exact: true })).toBeVisible();
 
+  await openSettingsMenu(page);
   await page.getByRole("link", { name: text("en-US", "NAV.ROLES_AND_ACCESS"), exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: text("en-US", "ADMIN.ROLES_TITLE") })).toBeVisible();
 });

@@ -5,23 +5,25 @@ import { withTenant } from "@/server/db";
 
 /**
  * One entry of the workspace navigation (§5). This file is the single place that says which
- * screens exist in the sidebar, which section they belong to and what each one requires.
+ * screens exist in the top bar, which section they belong to and what each one requires.
+ *
+ * Two places (docs/PLAN-ui.md "Visual direction"): the `bar` — the day-to-day sections in the deep-teal top bar, in the
+ * order people work (Today, Dispatch, Jobs, Leads, Customers, Finance, Team, then the field app) — and `settings`, the
+ * company set-up screens behind the gear menu at the end of the bar.
  */
-export type NavigationGroupId = "main" | "operations" | "field" | "administration";
+export type NavigationGroupId = "bar" | "settings";
 
-/** Sidebar sections, in order, with their heading (the first one has none). */
+/** Where the links go, in order, with a heading for the menu (the bar has none). */
 export const NAVIGATION_GROUPS: ReadonlyArray<{ id: NavigationGroupId; labelKey?: MessageKey }> = [
-  { id: "main" },
-  { id: "operations", labelKey: "NAV.OPERATIONS" },
-  { id: "field", labelKey: "NAV.FIELD_WORK" },
-  { id: "administration", labelKey: "NAV.ADMINISTRATION" },
+  { id: "bar" },
+  { id: "settings", labelKey: "NAV.SETTINGS" },
 ];
 
 export interface NavigationItem {
   id: string;
   labelKey: MessageKey;
   href: string;
-  /** The sidebar section (workspace) the link belongs to. */
+  /** The bar or the settings menu. */
   group: NavigationGroupId;
   /** Catalog permission (`module.action`) needed to see the item; omitted = every signed-in user. */
   permission?: string;
@@ -46,21 +48,26 @@ export interface NavigationItem {
 }
 
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
-  { id: "overview", labelKey: "NAV.HOME", href: "/", group: "main", isAvailable: true },
+  { id: "overview", labelKey: "NAV.TODAY", href: "/", group: "bar", isAvailable: true },
   // UI pilot (docs/PLAN-ui.md step 1): the office workspace and the technician's field app.
-  { id: "jobs", labelKey: "NAV.JOBS", href: "/jobs", group: "operations", unitScopedPermission: "jobs.view", isAvailable: true },
-  { id: "dispatch", labelKey: "NAV.DISPATCH_BOARD", href: "/dispatch", group: "operations", unitScopedPermission: "dispatch.view", isAvailable: true },
-  { id: "my-day", labelKey: "NAV.MY_DAY", href: "/tech", group: "field", fieldWorker: true, isAvailable: true },
-  // Administration screens (Task 8). Their visibility is scope-aware (see `canSeeAdminModule`): a
+  { id: "dispatch", labelKey: "NAV.DISPATCH", href: "/dispatch", group: "bar", unitScopedPermission: "dispatch.view", isAvailable: true },
+  { id: "jobs", labelKey: "NAV.JOBS", href: "/jobs", group: "bar", unitScopedPermission: "jobs.view", isAvailable: true },
+  // Sections of the identity that have no screen yet (PLAN-ui step 2): rules settled, links hidden until they exist.
+  { id: "leads", labelKey: "NAV.LEADS", href: "/leads", group: "bar", unitScopedPermission: "leads.view", isAvailable: false },
+  { id: "customers", labelKey: "NAV.CUSTOMERS", href: "/customers", group: "bar", unitScopedPermission: "customers.view", isAvailable: false },
+  { id: "finance", labelKey: "NAV.FINANCE", href: "/finance", group: "bar", unitScopedPermission: "finance_payments.view", isAvailable: false },
+  // Team = the employee directory (an administration screen with a scope-aware rule: a Technician's own record is not a team).
+  { id: "employees", labelKey: "NAV.TEAM", href: "/admin/employees", group: "bar", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
+  { id: "my-day", labelKey: "NAV.MY_DAY", href: "/tech", group: "bar", fieldWorker: true, isAvailable: true },
+  // Company set-up (Task 8), behind the gear menu. Their visibility is scope-aware (see `canSeeAdminModule`): a
   // Technician holds employees.view / localization.view over their OWN record only, which must not
   // surface the employee directory or the translation editor.
-  { id: "company", labelKey: "NAV.COMPANY_OVERVIEW", href: "/admin/company", group: "administration", adminModule: { module: "company_settings", adminPermission: "company_settings.configure", tenantLevel: true }, isAvailable: true },
-  { id: "organization", labelKey: "NAV.ORGANIZATION", href: "/admin/organization", group: "administration", adminModule: { module: "organization", adminPermission: "organization.manage" }, isAvailable: true },
-  { id: "employees", labelKey: "NAV.EMPLOYEES", href: "/admin/employees", group: "administration", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
-  { id: "users", labelKey: "NAV.USERS", href: "/admin/users", group: "administration", adminModule: { module: "users", adminPermission: "users.manage" }, isAvailable: true },
-  { id: "roles", labelKey: "NAV.ROLES_AND_ACCESS", href: "/admin/roles", group: "administration", adminModule: { module: "permissions", adminPermission: "permissions.manage" }, isAvailable: true },
-  { id: "audit", labelKey: "NAV.AUDIT_LOG", href: "/admin/audit", group: "administration", permission: "audit.view", isAvailable: false },
-  { id: "localization", labelKey: "NAV.LOCALIZATION", href: "/admin/localization", group: "administration", adminModule: { module: "localization", adminPermission: "localization.configure", tenantLevel: true }, isAvailable: true },
+  { id: "company", labelKey: "NAV.COMPANY_OVERVIEW", href: "/admin/company", group: "settings", adminModule: { module: "company_settings", adminPermission: "company_settings.configure", tenantLevel: true }, isAvailable: true },
+  { id: "organization", labelKey: "NAV.ORGANIZATION", href: "/admin/organization", group: "settings", adminModule: { module: "organization", adminPermission: "organization.manage" }, isAvailable: true },
+  { id: "users", labelKey: "NAV.USERS", href: "/admin/users", group: "settings", adminModule: { module: "users", adminPermission: "users.manage" }, isAvailable: true },
+  { id: "roles", labelKey: "NAV.ROLES_AND_ACCESS", href: "/admin/roles", group: "settings", adminModule: { module: "permissions", adminPermission: "permissions.manage" }, isAvailable: true },
+  { id: "audit", labelKey: "NAV.AUDIT_LOG", href: "/admin/audit", group: "settings", permission: "audit.view", isAvailable: false },
+  { id: "localization", labelKey: "NAV.LOCALIZATION", href: "/admin/localization", group: "settings", adminModule: { module: "localization", adminPermission: "localization.configure", tenantLevel: true }, isAvailable: true },
 ];
 
 /**

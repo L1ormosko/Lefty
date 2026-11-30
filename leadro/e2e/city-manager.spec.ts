@@ -16,7 +16,7 @@ test("the City Manager gets the Hebrew right-to-left UI, a limited menu and a ci
   expect(paths).not.toContain("/admin/localization");
   expect(paths).not.toContain("/admin/company");
 
-  await page.getByRole("link", { name: text("he-IL", "NAV.EMPLOYEES"), exact: true }).click();
+  await page.getByRole("link", { name: text("he-IL", "NAV.TEAM"), exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: text("he-IL", "ADMIN.EMPLOYEES_TITLE") })).toBeVisible();
   // Their own record is listed, but the tenant-wide people (the CEO is E-0001) are not.
   await expect(page.getByRole("cell", { name: fixture.cityManager.employeeNumber, exact: true })).toBeVisible();

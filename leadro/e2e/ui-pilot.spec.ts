@@ -19,7 +19,7 @@ test("the City Manager sees Home, the jobs list and the dispatch board in Hebrew
   await expect(page.getByRole("heading", { level: 1, name: text("he-IL", "NAV.JOBS") })).toBeVisible();
   await expect(page.getByRole("navigation", { name: text("he-IL", "JOBS.VIEWS") })).toBeVisible();
 
-  await page.getByRole("link", { name: text("he-IL", "NAV.DISPATCH_BOARD"), exact: true }).click();
+  await page.getByRole("link", { name: text("he-IL", "NAV.DISPATCH"), exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: text("he-IL", "NAV.DISPATCH_BOARD") })).toBeVisible();
   await expect(page.getByText(text("he-IL", "DISPATCH_BOARD.MAP_NOT_CONFIGURED"))).toBeVisible();
 });

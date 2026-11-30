@@ -30,12 +30,12 @@ export async function NotificationBell({ actor, t, locale, timeZone }: { actor: 
   return (
     <Menu
       triggerLabel={unread > 0 ? `${t("SHELL.NOTIFICATIONS")}, ${t("SHELL.UNREAD_COUNT", { count: unread })}` : t("SHELL.NOTIFICATIONS")}
-      triggerClassName={cx(buttonClass("ghost", "md"), "relative w-9 !px-0")}
+      triggerClassName={cx(buttonClass("onDark", "md"), "relative w-10 !px-0 focus-visible:ring-offset-deep")}
       trigger={
         <>
           <BellIcon width={18} height={18} />
           {unread > 0 ? (
-            <span aria-hidden="true" className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-ink-inverse">
+            <span aria-hidden="true" className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-coral-ink px-1 text-[10px] font-semibold text-white ring-2 ring-deep">
               <bdi>{unread > 9 ? "9+" : unread}</bdi>
             </span>
           ) : null}
@@ -59,7 +59,7 @@ export async function NotificationBell({ actor, t, locale, timeZone }: { actor: 
             const body = (
               <>
                 <span className="flex items-start gap-2">
-                  {notification.readAt ? null : <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
+                  {notification.readAt ? null : <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-coral" />}
                   <span className="min-w-0">
                     <span className="block text-sm font-medium text-ink">{text.title}</span>
                     <span className="mt-0.5 block text-xs text-ink-muted">{text.body}</span>

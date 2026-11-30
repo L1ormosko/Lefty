@@ -1,25 +1,31 @@
-import { SearchIcon } from "@/components/ui";
+import { SearchIcon, cx } from "@/components/ui";
 import type { TranslateFn } from "@/lib/i18n";
 
 /**
- * The top-bar search. A plain GET form to the jobs list (`/jobs?q=`), which searches by title or
+ * The search pill. A plain GET form to the jobs list (`/jobs?q=`), which searches by title or
  * `#number` through `listJobs`, so it needs no script and the results page is bookmarkable.
  * Shown only to people who can see the jobs list. Customers get their own search when that screen exists.
+ * `onDark` draws it for the deep-teal bar; the default is for a white panel (the mobile menu).
  */
-export function GlobalSearch({ t, defaultValue }: { t: TranslateFn; defaultValue?: string }) {
+export function GlobalSearch({ t, defaultValue, tone = "light", id = "global-search" }: { t: TranslateFn; defaultValue?: string; tone?: "light" | "onDark"; id?: string }) {
   return (
-    <form role="search" action="/jobs" className="relative w-full max-w-md">
-      <label htmlFor="global-search" className="sr-only">
+    <form role="search" action="/jobs" className="relative w-full">
+      <label htmlFor={id} className="sr-only">
         {t("SHELL.SEARCH_LABEL")}
       </label>
-      <SearchIcon className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
+      <SearchIcon className={cx("pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2", tone === "onDark" ? "text-deep-muted" : "text-ink-subtle")} />
       <input
-        id="global-search"
+        id={id}
         name="q"
         type="search"
         defaultValue={defaultValue}
         placeholder={t("SHELL.SEARCH_PLACEHOLDER")}
-        className="h-9 w-full rounded-lg border border-line-strong bg-surface-subtle pe-3 ps-9 text-sm text-ink placeholder:text-ink-subtle hover:border-ink-subtle focus-visible:border-brand-600 focus-visible:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600/30"
+        className={cx(
+          "h-10 w-full rounded-full pe-4 ps-10 text-sm focus-visible:outline-none focus-visible:ring-2",
+          tone === "onDark"
+            ? "border border-transparent bg-white/10 text-white placeholder:text-deep-muted hover:bg-white/[0.14] focus-visible:bg-white/[0.16] focus-visible:ring-sun"
+            : "border border-line-strong bg-surface text-ink placeholder:text-ink-subtle focus-visible:ring-teal",
+        )}
       />
     </form>
   );

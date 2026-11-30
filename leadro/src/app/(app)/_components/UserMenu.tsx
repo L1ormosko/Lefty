@@ -11,12 +11,12 @@ export function UserMenu({ identity, t }: { identity: OwnAccountSummary; t: Tran
   return (
     <Menu
       triggerLabel={t("SHELL.USER_MENU")}
-      triggerClassName={cx(buttonClass("ghost", "md"), "!px-1.5 sm:!pe-2.5")}
+      triggerClassName={cx(buttonClass("onDark", "md"), "!px-1.5 sm:!pe-3 focus-visible:ring-offset-deep")}
       trigger={
         <>
           <Avatar name={identity.displayName} size="sm" />
-          <span className="hidden max-w-40 truncate text-sm font-medium text-ink sm:inline">{identity.displayName}</span>
-          <ChevronDownIcon className="hidden text-ink-subtle sm:inline" />
+          <span className="hidden max-w-40 truncate text-sm font-medium text-white xl:inline">{identity.displayName.split(" ")[0]}</span>
+          <ChevronDownIcon className="hidden text-deep-muted xl:inline" />
         </>
       }
       panelClassName="w-72"
