@@ -89,7 +89,7 @@ async function buildGraph(label: string): Promise<Graph> {
       eventId: event.id, integrationId: integration.id, webhookEventId: webhook.id, logId: log.id, executionId: execution.id, mappingId: mapping.id,
       jobId: job.id,
     };
-  });
+  }, { timeout: 60_000 }); // whole-world fixture in one transaction: allow for full-suite load (default 15 s flaked)
 }
 
 /** Runs `fn` in a transaction on the queue-worker path (`app.queue_worker = 'on'`, no tenant). */

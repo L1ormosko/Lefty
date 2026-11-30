@@ -138,7 +138,7 @@ async function buildGraph(label: string): Promise<Graph> {
       trainingDefinitionId: trainingDefinition.id, feedbackDefinitionId: feedbackDefinition.id, valueId: value.id, coachingId: coaching.id,
       planId: plan.id, goalId: goal.id, recommendationId: recommendation.id, challengeId: challenge.id, feedbackId: feedback.id,
     };
-  });
+  }, { timeout: 60_000 }); // whole-world fixture in one transaction: allow for full-suite load (default 15 s flaked)
 }
 
 beforeAll(async () => {

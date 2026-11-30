@@ -116,7 +116,7 @@ async function buildGraph(label: string): Promise<Graph> {
       shiftId: shift.id, locationEventId: locationEvent.id, fieldEventId: fieldEvent.id, formId: form.id, lostReasonId: lostReason.id,
       outcomeId: outcome.id, recoveryCaseId: recoveryCase.id, ruleId: rule.id, attachmentId: attachment.id, completionId: completion.id, arrivalId: arrival.id,
     };
-  });
+  }, { timeout: 60_000 }); // whole-world fixture in one transaction: allow for full-suite load (default 15 s flaked)
 }
 
 beforeAll(async () => {

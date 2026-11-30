@@ -49,7 +49,7 @@ async function buildGraph(label: string): Promise<Graph> {
       tenantId, orgUnitId: orgUnit.id, ownerUserId: owner.id, otherUserId: other.id, roleId: role.id, viewId: view.id, shareId: share.id,
       exportId: exported.id,
     };
-  });
+  }, { timeout: 60_000 }); // whole-world fixture in one transaction: allow for full-suite load (default 15 s flaked)
 }
 
 beforeAll(async () => {
