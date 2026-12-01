@@ -19,7 +19,10 @@ import {
   TopNavLink,
   Wordmark,
   Toolbar,
+  ActivityTimeline,
   AuditTimeline,
+  DetailRow,
+  SegmentedNav,
   Checkbox,
   ConfirmDialog,
   DataTable,
@@ -141,6 +144,23 @@ export function UiGallery({ dir }: { dir: "ltr" | "rtl" }) {
       <Toolbar label="Filters" end={<button type="button" className={buttonClasses.ghost}>Reset</button>}>
         <TextInput aria-label="Search" placeholder="Search" className="w-56" />
       </Toolbar>
+      <SegmentedNav label="Leads section" items={[{ id: "leads", label: "Leads", href: "#", isCurrent: true }, { id: "recovery", label: "Recovery", href: "#", isCurrent: false }, { id: "follow-ups", label: "Follow-ups", href: "#", isCurrent: false }]} />
+      <Card title="Lead drawer parts (UI wave 2a)">
+        <div className="space-y-3">
+          <DetailRow label="Contact"><p className="font-medium">Brenda Collins</p><p className="text-ink-muted" dir="ltr">(214) 555-0180</p></DetailRow>
+          <DetailRow label="Next follow-up"><p className="font-medium text-coral-ink">Today, 9:30 AM · 40 minutes ago</p></DetailRow>
+        </div>
+        <div className="mt-5">
+          <ActivityTimeline
+            label="Contact history"
+            entries={[
+              { id: "1", title: "Contact attempt · Phone call", actor: "Priya Shah", timestampLabel: "Nov 30, 10:12 AM", timestampIso: "2026-11-30T16:12:00Z", tone: "sun", badge: <Pill tone="field">In progress</Pill> },
+              { id: "2", title: "Contact attempt · Phone call · Left a voicemail", actor: "Rachel Morgan", timestampLabel: "Nov 30, 8:05 AM", timestampIso: "2026-11-30T14:05:00Z", tone: "coral", body: "Left a voicemail with our number." },
+              { id: "3", title: "Status: Assigned", actor: "Rachel Morgan", timestampLabel: "Nov 30, 8:01 AM", timestampIso: "2026-11-30T14:01:00Z" },
+            ]}
+          />
+        </div>
+      </Card>
       <Card title="Loading"><SkeletonList label="Loading…" rows={2} /></Card>
       <div className="flex h-72 overflow-hidden rounded border border-line">
         <Sidebar
