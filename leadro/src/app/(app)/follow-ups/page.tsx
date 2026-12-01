@@ -31,19 +31,30 @@ interface Task {
 
 const asString = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
+/** A customer's name the viewer may read (null when hidden). */
+async function customerName(actor: Actor, id: string | null): Promise<string | null> {
+  return id ? getCustomer(actor, id).then((row) => asString(row.name), () => null) : null;
+}
+
 /** Where a task points, as a link and a name the viewer may read (a target they cannot read keeps only its kind). */
 async function describeTarget(actor: Actor, row: Record<string, unknown>): Promise<{ href: string | null; label: string | null }> {
   const id = asString(row.leadId) ?? asString(row.customerId) ?? asString(row.jobId) ?? asString(row.recoveryCaseId);
   if (!id) return { href: null, label: null };
   switch (row.targetType) {
     case "LEAD":
-      return getLead(actor, id).then((lead) => ({ href: `/leads?queue=all&lead=${id}`, label: [`#${String(lead.number ?? "")}`, asString(lead.contactName)].filter(Boolean).join(" · ") }), () => ({ href: null, label: null }));
+      return getLead(actor, id).then(
+        async (lead) => ({ href: `/leads?queue=all&lead=${id}`, label: [`#${String(lead.number ?? "")}`, asString(lead.contactName) ?? (await customerName(actor, asString(lead.customerId)))].filter(Boolean).join(" · ") }),
+        () => ({ href: null, label: null }),
+      );
     case "CUSTOMER":
       return getCustomer(actor, id).then((customer) => ({ href: `/customers/${id}`, label: asString(customer.name) }), () => ({ href: null, label: null }));
     case "JOB":
       return getJob(actor, id).then((job) => ({ href: `/jobs?job=${id}`, label: [`#${String(job.number ?? "")}`, asString(job.title)].filter(Boolean).join(" · ") }), () => ({ href: null, label: null }));
     case "RECOVERY_CASE":
-      return getCase(actor, id).then((item) => ({ href: `/recovery?case=${id}`, label: `#${String(item.number ?? "")}` }), () => ({ href: null, label: null }));
+      return getCase(actor, id).then(
+        async (item) => ({ href: `/recovery?case=${id}`, label: [`#${String(item.number ?? "")}`, await customerName(actor, asString(item.customerId))].filter(Boolean).join(" · ") }),
+        () => ({ href: null, label: null }),
+      );
     default:
       return { href: null, label: null };
   }

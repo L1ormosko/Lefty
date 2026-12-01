@@ -13,7 +13,7 @@ import { ChannelSelect, OutcomeSelect } from "../leads/_components/LeadFormField
 import { assignCaseAction, changeCaseStatusAction, logRecoveryAttemptAction, recoverCaseAction } from "./actions";
 import { CasePriority, CaseStatusPill, CaseValue, PresenceText } from "./_components/RecoveryParts";
 import { byPriority, loadCaseDetail, loadLostReasonLabels, loadOpenCases, toCaseRow, withCustomerNames, type CaseDetail } from "./_lib/recovery-rows";
-import { loadEmployeeNames } from "../../_lib/job-rows";
+import { loadPeopleWithViewer } from "../_lib/people";
 import { getCustomer } from "@/server/customers";
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -183,7 +183,7 @@ export default async function RecoveryPage({ searchParams }: { searchParams: Pro
   const [rows, reasons, names, detail] = await Promise.all([
     withCustomerNames(actor, loaded.data.data.map(toCaseRow)),
     loadLostReasonLabels(actor, t),
-    loadEmployeeNames(actor),
+    loadPeopleWithViewer(actor).then((people) => people.byEmployee),
     caseId ? loadCaseDetail(actor, caseId) : Promise.resolve(null),
   ]);
   rows.sort(byPriority);

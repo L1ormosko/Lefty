@@ -5,7 +5,7 @@ import { getCustomer } from "@/server/customers";
 import { getCase, listCases, listCasesQuerySchema } from "@/server/recovery";
 import { listLostReasons, listLostReasonsQuerySchema } from "@/server/job-outcomes";
 import { can } from "@/server/authz";
-import { loadPeopleNames } from "../../../_lib/job-rows";
+import { loadPeopleWithViewer } from "../../_lib/people";
 import { loadForPage } from "../../admin/_lib/page-guard";
 
 /**
@@ -130,10 +130,10 @@ export async function loadCaseDetail(actor: Actor, caseId: string): Promise<Case
   const loaded = await loadForPage(() => getCase(actor, caseId)).catch(() => ({ denied: true as const }));
   if (loaded.denied) return null;
   const [row] = await withCustomerNames(actor, [toCaseRow(loaded.data)]);
-  const [people, edit, assign] = await Promise.all([loadPeopleNames(actor), can(actor, "recovery.edit"), can(actor, "recovery.assign")]);
+  const [people, edit, assign] = await Promise.all([loadPeopleWithViewer(actor), can(actor, "recovery.edit"), can(actor, "recovery.assign")]);
   const open = !["RECOVERED", "NOT_RECOVERED", "CLOSED"].includes(row.status);
   const assignees = [...people.byEmployee].map(([id, name]) => ({ id, name }));
-  if (actor.employeeId && !people.byEmployee.has(actor.employeeId)) assignees.push({ id: actor.employeeId, name: "" });
+
   return {
     row,
     attempts: ((loaded.data.attempts as Array<Record<string, unknown>> | undefined) ?? []).map((attempt) => ({

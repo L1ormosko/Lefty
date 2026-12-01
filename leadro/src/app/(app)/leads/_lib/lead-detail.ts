@@ -4,9 +4,9 @@ import type { Actor } from "@/server/core";
 import { getCustomer, listCustomers, listCustomersQuerySchema } from "@/server/customers";
 import { listJobs, listJobsQuerySchema } from "@/server/jobs";
 import { getLead, listInteractions, listInteractionsQuerySchema, listLeadDuplicateFlags, listLeadDuplicatesQuerySchema, listLeadStatusHistory } from "@/server/leads";
-import { loadPeopleNames } from "../../../_lib/job-rows";
+import { loadPeopleWithViewer } from "../../_lib/people";
 import { loadForPage } from "../../admin/_lib/page-guard";
-import { loadLeadSources, toLeadRow, type LeadRow, type LeadSourceFacts } from "./lead-rows";
+import { loadLeadSources, toLeadRow, withCustomerFacts, type LeadRow, type LeadSourceFacts } from "./lead-rows";
 
 /**
  * What the lead drawer shows and which actions it OFFERS. Offering is a convenience read from the viewer's capabilities and
@@ -104,10 +104,10 @@ async function addressTargets(actor: Actor, customerId: string, onlyAddressId: s
 export async function loadLeadDetail(actor: Actor, leadId: string): Promise<LeadDetail | null> {
   const loaded = await loadForPage(() => getLead(actor, leadId)).catch(() => ({ denied: true as const }));
   if (loaded.denied) return null;
-  const lead = toLeadRow(loaded.data);
+  const [lead] = await withCustomerFacts(actor, [toLeadRow(loaded.data)]);
 
   const [people, sources, interactions, history, flags, edit, assign, createJobs] = await Promise.all([
-    loadPeopleNames(actor),
+    loadPeopleWithViewer(actor),
     loadLeadSources(actor),
     listInteractions(actor, leadId, listInteractionsQuerySchema.parse({ limit: "50" })).catch(() => null),
     listLeadStatusHistory(actor, leadId).catch(() => []),
@@ -189,7 +189,7 @@ export async function loadLeadDetail(actor: Actor, leadId: string): Promise<Lead
   }
 
   const assignees = [...people.byEmployee].map(([id, name]) => ({ id, name }));
-  if (actor.employeeId && !people.byEmployee.has(actor.employeeId)) assignees.push({ id: actor.employeeId, name: "" });
+
   const flaggedLead = duplicates.some((entry) => entry.kind === "LEAD_LEAD" && entry.otherLeadId);
 
   return {

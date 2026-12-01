@@ -7,7 +7,6 @@ import { requireFullSession } from "../../../_lib/page-context";
 import { AccessDenied } from "../../admin/_components/AdminPage";
 import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
-import { holdsUnitScope } from "../../navigation";
 import { LeadStatusPill } from "../../leads/_components/LeadBadges";
 import { addCustomerNoteAction, resolveCustomerDuplicateAction } from "../actions";
 import { loadCustomerHub, type CustomerHub } from "../_lib/customer-hub";
@@ -52,7 +51,6 @@ function Payments({ hub, t, locale }: { hub: CustomerHub; t: TranslateFn; locale
  */
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const { actor, t, locale, timeZone } = await requireFullSession();
-  if (!(await holdsUnitScope(actor, "customers.view"))) return <AccessDenied t={t} />;
   const { id } = await params;
   const loaded = await loadCustomerHub(actor, id);
   if (loaded.denied) return <AccessDenied t={t} />;

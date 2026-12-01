@@ -1,6 +1,6 @@
 import { PageHeader, SearchIcon, Tabs, TextInput, Toolbar, buttonClass } from "@/components/ui";
 import { listLeads } from "@/server/leads";
-import { loadEmployeeNames } from "../../_lib/job-rows";
+import { loadPeopleWithViewer } from "../_lib/people";
 import { requireFullSession } from "../../_lib/page-context";
 import { LeadsSectionNav } from "../_components/LeadsSectionNav";
 import { RouteDrawer } from "../_components/RouteDrawer";
@@ -13,7 +13,7 @@ import { LeadStatusPill } from "./_components/LeadBadges";
 import { LeadDetailPanel } from "./_components/LeadDetailPanel";
 import { LeadsTable } from "./_components/LeadsTable";
 import { loadLeadDetail } from "./_lib/lead-detail";
-import { leadName, loadLeadSources, toLeadRow } from "./_lib/lead-rows";
+import { leadName, loadLeadSources, toLeadRow, withCustomerFacts } from "./_lib/lead-rows";
 import { LEAD_QUEUES, WAITING_FOR_OWNER, leadsHref, readLeadFilters, toLeadsQuery, type SearchParams } from "./_lib/leads-query";
 
 /**
@@ -29,11 +29,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const loaded = await loadForPage(() => listLeads(actor, toLeadsQuery(filters)));
   if (loaded.denied) return <AccessDenied t={t} />;
   const [names, sources, detail] = await Promise.all([
-    loadEmployeeNames(actor),
+    loadPeopleWithViewer(actor).then((people) => people.byEmployee),
     loadLeadSources(actor),
     filters.lead ? loadLeadDetail(actor, filters.lead) : Promise.resolve(null),
   ]);
-  let rows = loaded.data.data.map(toLeadRow);
+  let rows = await withCustomerFacts(actor, loaded.data.data.map(toLeadRow));
   if (filters.queue === "unassigned") rows = rows.filter((row) => row.status !== null && WAITING_FOR_OWNER.includes(row.status));
 
   const queues = LEAD_QUEUES.filter((queue) => queue !== "mine" || actor.employeeId !== null);
@@ -67,7 +67,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             </>
           }
         >
-          <div className="relative w-full sm:w-80">
+          <div className="relative w-full sm:w-96">
             <label htmlFor="leads-q" className="sr-only">{t("LEAD.SEARCH_PLACEHOLDER")}</label>
             <SearchIcon className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-subtle" />
             <TextInput id="leads-q" name="q" type="search" defaultValue={filters.q} placeholder={t("LEAD.SEARCH_PLACEHOLDER")} className="ps-9" />

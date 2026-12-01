@@ -8,7 +8,7 @@ import { listFollowUps, listFollowUpsQuerySchema } from "@/server/follow-ups";
 import { listJobs, listJobsQuerySchema } from "@/server/jobs";
 import { getCustomerBalance } from "@/server/ledger";
 import { listLeads, listLeadsQuerySchema } from "@/server/leads";
-import { loadPeopleNames } from "../../../_lib/job-rows";
+import { loadPeopleWithViewer } from "../../_lib/people";
 import { loadForPage } from "../../admin/_lib/page-guard";
 
 /**
@@ -88,7 +88,7 @@ export async function loadCustomerHub(actor: Actor, customerId: string): Promise
   const customer = loaded.data;
 
   const [people, history, jobs, leads, finance, notes, followUps, flags, edit] = await Promise.all([
-    loadPeopleNames(actor),
+    loadPeopleWithViewer(actor),
     getCustomerHistory(actor, customerId, historyQuerySchema.parse({ limit: "50" })).catch(() => null),
     listJobs(actor, listJobsQuerySchema.parse({ customerId, limit: "50" })).catch(() => null),
     listLeads(actor, listLeadsQuerySchema.parse({ customerId, limit: "50", archived: "include" })).catch(() => null),

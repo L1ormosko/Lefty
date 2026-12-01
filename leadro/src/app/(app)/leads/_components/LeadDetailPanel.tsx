@@ -22,8 +22,13 @@ export function LeadDetailPanel({ detail, t, locale, timeZone }: { detail: LeadD
   const { lead } = detail;
   const now = new Date();
   const common = { cancelLabel: t("COMMON.CANCEL"), closeLabel: t("COMMON.CLOSE") };
-  const address = [lead.address.line1, lead.address.line2].filter(Boolean).join(", ");
-  const place = [lead.address.city, lead.address.region, lead.address.postalCode].filter(Boolean).join(", ");
+  // A lead from a known customer often has no contact or address of its own: show the customer's (read with the viewer's rights).
+  const name = lead.contactName ?? lead.customer?.name ?? null;
+  const phone = lead.contactPhone ?? lead.customer?.phone ?? null;
+  const email = lead.contactEmail ?? lead.customer?.email ?? null;
+  const fallback = !lead.address.line1 && !lead.address.city ? lead.customer?.address : null;
+  const address = fallback ? fallback.line1 : [lead.address.line1, lead.address.line2].filter(Boolean).join(", ");
+  const place = (fallback ? [fallback.city, fallback.region, fallback.postalCode] : [lead.address.city, lead.address.region, lead.address.postalCode]).filter(Boolean).join(", ");
 
   const entries: Array<ActivityEntry & { at: number }> = [
     ...detail.interactions.map((entry) => {
@@ -66,14 +71,14 @@ export function LeadDetailPanel({ detail, t, locale, timeZone }: { detail: LeadD
   return (
     <div className="space-y-3">
       <DetailRow label={t("LEADS.CONTACT")}>
-        <p className="font-medium"><bdi>{lead.contactName ?? t("LEADS.NO_NAME")}</bdi></p>
-        {lead.contactPhone ? (
-          <a href={`tel:${lead.contactPhone}`} className="mt-0.5 inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline" dir="ltr">
+        <p className="font-medium"><bdi>{name ?? t("LEADS.NO_NAME")}</bdi></p>
+        {phone ? (
+          <a href={`tel:${phone}`} className="mt-0.5 inline-flex items-center gap-1.5 font-medium text-teal-700 hover:underline" dir="ltr">
             <PhoneIcon width={14} height={14} />
-            {lead.contactPhone}
+            {phone}
           </a>
         ) : null}
-        {lead.contactEmail ? <p className="text-ink-muted" dir="ltr">{lead.contactEmail}</p> : null}
+        {email ? <p className="text-ink-muted" dir="ltr">{email}</p> : null}
       </DetailRow>
 
       <DetailRow label={t("LEAD.REQUESTED_WORK")}>
