@@ -38,6 +38,10 @@ live region next to the control, which is announced and does not disappear befor
 Forms: `<Field label error hint required>{(controlProps) => <TextInput {...controlProps} />}</Field>`
 links label, hint and error to the control via `aria-describedby` / `aria-invalid`.
 
+UI wave 2b: **Sparkline** (inline-SVG trend, an `img` with a text summary, gaps for missing periods, mirrored in RTL), **BarList**
+(name, thin bar, formatted value: comparisons of one unit / currency), **FigurePanel** + **Figure** (several big numbers in ONE
+bordered panel; several currencies = several lines; optional tag, note and trend).
+
 ## Tokens
 Defined in `tailwind.config.ts`: `deep` (brand ground), `teal` (accent; `brand-*` is the same scale), `sun` (primary action only),
 `coral` (problems; `coral-ink` for small text), `canvas surface(.subtle/.sunken) line ink(.muted/.subtle)`, status `success warning

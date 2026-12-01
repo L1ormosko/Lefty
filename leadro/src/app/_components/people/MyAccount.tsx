@@ -139,7 +139,7 @@ export async function MyAccountSections({ actor, t, locale, timeZone, compact = 
                 <li key={credential.id} className={row}>
                   <span className="min-w-0">
                     <span dir="auto" className="block font-medium text-ink">{credential.certification?.name ?? t("PEOPLE.NAME_NOT_VISIBLE")}</span>
-                    <span className="block text-xs capitalize text-ink-muted">{t(`QUALIFICATION.KIND.${credential.kind}` as MessageKey)}</span>
+                    <span className="block text-xs text-ink-muted first-letter:uppercase">{t(`QUALIFICATION.KIND.${credential.kind}` as MessageKey)}</span>
                   </span>
                   <ExpiryPill expiresAt={credential.expiresAt} today={today} t={t} locale={locale} />
                 </li>

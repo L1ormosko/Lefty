@@ -2169,3 +2169,44 @@ These are manager-level choices made to keep moving; each is one template line, 
 - **Known gaps**: no lead or customer creation / editing screens; no job-type picker (no service); the open-attempt warning ignores the
   tenant's window; status entries written by a call show next to the call in the timeline; in the demo, status-history rows carry
   the seed time while calls are backdated. Screenshots: `docs/ui-wave2/` (taken in business hours, no faketime needed).
+
+## UI wave 2b: Finance, Team, Reports, My account (PLAN-ui.md step 2, second half)
+
+- **Same plumbing as the pilot.** Server components; tabs and drawers in the URL (`/finance?tab=`, `/team/<id>?tab=`,
+  `/reports?dashboard=` / `?tab=builder&dataset=&col=&f_<column>=`); every action is one server action over ONE existing service with
+  the viewer's actor, parsed with the API's own Zod schema (`runAdminAction`, which gained an optional `errorMessage` so finance
+  refusals use the `FINANCE.ERROR.<CODE>` texts by their detail code). No service, rule or migration changed.
+- **Money.** Always the service's minor units formatted per currency; a figure in several currencies is several lines, a comparison is
+  one bar list per currency; nothing is added across currencies. Typed amounts are turned into minor units by `majorToMinor` (text
+  handling; the services validate). The forms' idempotency key is rendered once per form (`requestKey`).
+- **Dashboards** (`DashboardPanels`): each dashboard is read twice through `getDashboard` — over the whole range (`period: TOTAL`, the
+  number shown) and at the section's granularity (the sparkline). TENANT sections are ONE figure panel; comparison sections are cards
+  with one bar per unit; breakdowns (lead source) are bars. Hidden KPIs are dropped without a word; BLOCKED_ON_SPEC KPIs are one quiet
+  line ("Awaiting an approved compensation policy" for compensation / commission); estimates carry the tag; a suppressed small group
+  says so. Charts are plain inline SVG (`Sparkline`) and elements (`BarList`, `FigurePanel`/`Figure`), no chart library.
+- **Report builder**: datasets and visible columns from `listDatasets`; a money column always brings its currency column; dates
+  filter the dataset's date column in the tenant's zone (half-open); enum values use the owning screens' wording
+  (`REPORT.VALUE.*` added for lead status and customer kind). Export calls `exportReport` and the browser saves the returned CSV.
+- **Finance cannot see job numbers or names** (their `jobs.view` / `employees.view` grants are the `financial` set): job columns
+  that would be empty for the viewer are left out, people read "A colleague", and the payment / adjustment forms let Finance pick the
+  visit from `listChargesToConfirm` (date + charged amount) instead of typing a number they never see. People who see job numbers
+  type one (looked up through `listJobs`).
+- **Approvals** lists the viewer's queue for the four finance subject types (`listApprovalQueue`, which already excludes the
+  requester and earlier deciders); an adjustment's direction comes from the request snapshot (`details.direction`), the request
+  amount being absolute. A decided request leaves the queue.
+- **Team** moved to `/team` (the directory, now with links to the hub); the record's company set-up stays at `/admin/employees/<id>`
+  ("Manage the record"). Hub tabs are offered by their read permission over the employee. Development renders
+  `getEmployeeDevelopment`: per dimension, each published metric with "7 of 9", the sample (when it differs), the evidence count, the
+  peer position in words and the assessment pill — never one score; coaching notes / plans only when the service returned them.
+- **My account** (`MyAccountSections`, `/me` and `/tech/me`) reads only the `/me` services and offers "This is not right"
+  (`raiseDataChallenge`) on the person's own metric values, training records and shared coaching notes.
+- **Navigation**: Finance (`finance_payments.view` over a unit) and Reports (`anyPermission`: `reports.view` or any dashboard family)
+  join the bar after Leads / Customers (wave 2a). With nine sections, the search pill shows from 1536 px and a search button
+  (to the jobs list) in between.
+- **Demo seed** (services only): Finance Director + Finance Controller + HR Manager; the rest of the week's finished visits (field
+  events older than a week are refused, so history stops at six days) with some late arrivals and unsold visits; charges confirmed
+  and collections recorded against the outcome; refunds, adjustments, a chargeback write-off and a material cost change waiting for
+  approval; a reconciliation run; a review flag; four courses with assignments and verified completions; two metrics authored by HR,
+  approved by the Owner and computed; a shared coaching note, an active plan and two challenges.
+- **E2E** seeds the operational catalogs, the approval policies, one job, a second Finance Director, MFA secrets for Finance / HR and
+  one course (`e2e/setup/seed-wave2b.ts`). Screenshots: `docs/ui-wave2/b-*` (real business hours, no faketime needed).

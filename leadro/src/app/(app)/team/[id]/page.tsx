@@ -93,7 +93,7 @@ async function QualificationsTab({ actor, employeeId, t, locale, timeZone }: Tab
           cell: (row) => (
             <span>
               <span className="block font-medium text-ink">{(row.skillId ? skillName.get(row.skillId) : row.certificationId ? certificationName.get(row.certificationId) : null) ?? t("PEOPLE.NAME_NOT_VISIBLE")}</span>
-              <span className="block text-xs capitalize text-ink-muted">
+              <span className="block text-xs text-ink-muted first-letter:uppercase">
                 {t(`QUALIFICATION.KIND.${row.kind}` as MessageKey)}
                 {row.level ? ` · ${t("PEOPLE.LEVEL", { level: row.level })}` : ""}
               </span>

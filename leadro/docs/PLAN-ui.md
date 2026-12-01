@@ -26,6 +26,10 @@ clear, friendly and pleasant to look at on the other.
 - Step 2a (2026-12-01): Leads (queues + drawer), Customers (directory + customer page), Recovery (queue + case drawer) and my
   Follow-ups, in the bar as Leads (with Recovery / Follow-ups as section pages) and Customers — see DECISIONS "UI wave 2a" and
   `docs/ui-wave2/` (EN + HE, 1440×900 @2x).
+- Step 2b (2026-12-01): Finance (overview, payments, approvals, refunds & adjustments, reconciliation, review flags), Team (directory
+  + employee hub: profile, qualifications, training, development, challenges; training catalog), Reports (dashboards + report
+  builder with saved views and CSV export) and My account self-service (office `/me`, field app Account tab) — see DECISIONS
+  "UI wave 2b" and `docs/ui-wave2/b-*.png` (EN + HE, 1440×900 @2x; field app on iPhone 13).
 
 ## Order of work
 1. **Pilot (look & feel for owner approval):** refreshed design tokens + components, app shell
