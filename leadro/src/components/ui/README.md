@@ -28,6 +28,9 @@ no ARIA menu promises), **Skeleton**/**SkeletonList** (loading placeholders), an
 Visual direction (PLAN-ui "Visual direction"): **Wordmark** / **SunMark** (inline SVG logo), **TopNav** (the deep-teal bar)
 + **TopNavLink**, **Pill** (status word in done / field / problem / planned / idle colours), **SegmentBar** (parts of a whole with
 a legend that repeats every number). `StatCard` was removed on purpose: no rows of identical icon-chip number cards.
+UI wave 2a: **SegmentedNav** (the pages of one section as a pill switcher; nothing for a single page), **ActivityTimeline** (contact
+attempts, notes and status changes with a tone dot, an optional pill, free text with `dir="auto"` and an inline action), **DetailRow**
+(label column + value, the drawer fact row) and `MailIcon`.
 `buttonClass(variant, size)` gives `primary` (sun yellow — the ONE main action of a screen) `| secondary | ghost | danger | onDark`
 in `sm | md | lg` (lg = 56 px touch target); `buttonClasses.*` stays for existing callers. No Toast: actions report inline in a polite
 live region next to the control, which is announced and does not disappear before it is read.
