@@ -47,8 +47,8 @@ const FIELD_ERROR_KEYS: Record<string, MessageKey> = {
  * Translated, non-revealing text for a failed action: the shared `messageForError` with this
  * module's field texts and the shared per-code defaults.
  */
-export function adminErrorMessage(error: unknown, t: TranslateFn): string {
-  return messageForError(error, t, {}, { byField: FIELD_ERROR_KEYS, useDefaults: true });
+export function adminErrorMessage(error: unknown, t: TranslateFn, extraFields: Record<string, MessageKey> = {}): string {
+  return messageForError(error, t, {}, { byField: { ...FIELD_ERROR_KEYS, ...extraFields }, useDefaults: true });
 }
 
 /** Form values as a plain object; blank inputs become `undefined` so optional schema fields stay optional. */
@@ -77,6 +77,8 @@ export interface AdminActionOptions {
   run: (context: AdminActionContext, formData: FormData) => Promise<string>;
   /** Screen-specific wording of a refusal (e.g. the finance services' detail codes); null falls back to the shared texts. */
   errorMessage?: (error: unknown, t: TranslateFn) => string | null;
+  /** Screen-specific texts for validation / conflict errors that name a field (added to the shared ones). */
+  fieldErrors?: Record<string, MessageKey>;
 }
 
 /**
@@ -98,7 +100,7 @@ export async function runAdminAction(formData: FormData, options: AdminActionOpt
   } catch (error) {
     // The enforcement helpers inside services stay silent, so refusals of web actions are audited here.
     if (error instanceof ForbiddenError || error instanceof NotFoundError) await recordAuthzDenial(page.actor, null, context.ctx);
-    return { error: options.errorMessage?.(error, page.t) ?? adminErrorMessage(error, page.t) };
+    return { error: options.errorMessage?.(error, page.t) ?? adminErrorMessage(error, page.t, options.fieldErrors) };
   }
 }
 

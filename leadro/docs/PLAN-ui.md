@@ -23,6 +23,10 @@ clear, friendly and pleasant to look at on the other.
 - Step 1b (visual direction applied, 2026-11-30): the pilot restyled to the identity below — see DECISIONS "UI pilot v2" and
   `docs/ui-pilot-v2/` (EN + HE, desktop 1440×900 @2x and iPhone 13).
 
+- Step 2a (2026-12-01): Leads (queues + drawer), Customers (directory + customer page), Recovery (queue + case drawer) and my
+  Follow-ups, in the bar as Leads (with Recovery / Follow-ups as section pages) and Customers — see DECISIONS "UI wave 2a" and
+  `docs/ui-wave2/` (EN + HE, 1440×900 @2x).
+
 ## Order of work
 1. **Pilot (look & feel for owner approval):** refreshed design tokens + components, app shell
    (sidebar, top bar, search, notifications), Manager Home, Jobs list + job drawer, Dispatch board,

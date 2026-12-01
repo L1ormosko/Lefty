@@ -9,6 +9,10 @@ export interface AppNavigationLink {
   /** Translated link text. */
   label: string;
   href: string;
+  /** Every page of the section this link stands for (it is current on each of them). Defaults to `href`. */
+  sectionHrefs?: string[];
+  /** Pages folded into this section (listed under it in the small-screen menu). */
+  children?: AppNavigationLink[];
 }
 
 export interface AppNavigationProps {
@@ -36,6 +40,9 @@ export function isCurrentPath(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/** A bar link is current on any page of its section. */
+const isCurrentSection = (pathname: string, item: AppNavigationLink): boolean => (item.sectionHrefs ?? [item.href]).some((href) => isCurrentPath(pathname, href));
+
 /**
  * Desktop navigation in the deep-teal bar: the sections as quiet words (the current one in a soft pill), then a gear menu
  * with the company set-up screens. One landmark holds both, so "main navigation" lists every place the person may go.
@@ -46,7 +53,7 @@ export function AppNavigation({ label, bar, settings, settingsLabel }: AppNaviga
   return (
     <nav aria-label={label} className="hidden items-center gap-1 lg:flex">
       {bar.map((item) => (
-        <TopNavLink key={item.id} href={item.href} isCurrent={isCurrentPath(pathname, item.href)}>
+        <TopNavLink key={item.id} href={item.href} isCurrent={isCurrentSection(pathname, item)}>
           {item.label}
         </TopNavLink>
       ))}
@@ -93,6 +100,7 @@ export function MobileNavigation({ label, bar, settings, settingsLabel, openLabe
         >
           {item.label}
         </a>
+        {item.children && item.children.length > 0 ? <ul className="ms-4 mt-0.5 space-y-0.5 border-s border-line ps-2">{item.children.map(link)}</ul> : null}
       </li>
     );
   };

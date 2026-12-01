@@ -50,6 +50,9 @@ function buildItems(data: HomeData, t: TranslateFn, locale: string, timeZone: st
       tone: "teal",
       title: t("HOME.RECOVERY_CASE", { number: String(recoveryCase.number ?? "") }),
       meta: [recommendation ? t(`RECOVERY.RECOMMENDATION.${recommendation}`) : null, t(`RECOVERY.STATUS.${String(recoveryCase.status)}`)],
+      // The viewer listed this case, so they may open it (UI wave 2a: the recovery workspace exists).
+      href: `/recovery?case=${String(recoveryCase.id)}`,
+      actionLabel: t("HOME.ACTION_OPEN"),
     });
   }
   const approvals = [...(data.approvalsWaiting ?? []), ...(data.myPendingRequests ?? [])];

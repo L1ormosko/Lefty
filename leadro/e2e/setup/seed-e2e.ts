@@ -9,6 +9,7 @@ import { seedTenant } from "../../prisma/seed/seed-tenant";
 import { TENANT_SPECS, type TenantSpec } from "../../prisma/seed/tenant-specs";
 import type { E2eFixture } from "./fixture";
 import { seedWave2b } from "./seed-wave2b";
+import { seedWave2a } from "./seed-wave2a";
 import { E2E_DATABASE_URL } from "./test-database";
 
 /** Prefix that marks the tenants this suite creates, so they are easy to find and clean up by hand. */
@@ -76,6 +77,9 @@ export async function seedE2e(): Promise<E2eFixture> {
   });
 
   const wave2b = await seedWave2b(main.tenantId, main.slug, passwordHash);
+  // UI wave 2a: a customer with a lead ready to work and a recovery case (e2e/wave2a.spec.ts).
+  const wave2a = await seedWave2a(main.tenantId, emailOf);
+
   const foreign = await withTenant(other.tenantId, (tx) => tx.employee.findFirstOrThrow({ select: { id: true } }));
   const own = await withTenant(main.tenantId, (tx) =>
     tx.employee.findFirstOrThrow({ where: { email: emailOf("owner") }, select: { id: true, firstName: true, lastName: true } }),
@@ -95,6 +99,8 @@ export async function seedE2e(): Promise<E2eFixture> {
       outOfScopeEmployeeNumber: numberOf("COO"),
     },
     technician: { email: emailOf("technician"), tenantSlug: main.slug },
+    leadOps: { email: emailOf("lead-ops"), tenantSlug: main.slug },
+    wave2a,
     lockoutTarget: { email: emailOf("dispatcher"), tenantSlug: main.slug },
     ownEmployee: { id: own.id, fullName: `${own.firstName} ${own.lastName}` },
     foreignEmployeeId: foreign.id,

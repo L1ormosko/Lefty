@@ -2120,3 +2120,52 @@ These are manager-level choices made to keep moving; each is one template line, 
   Central. The screenshots ran the seed, `next start` AND a throw-away Postgres cluster under `faketime -f +<seconds>` (libfaketime;
   note `+5h10m` is not a valid spec and silently does nothing). The Prisma engine stamps `@default(now())` with the real clock, so
   the screenshot script set `Session.lastSeenAt = now()` after signing in; some history rows of the demo show real-clock times.
+
+## UI wave 2a: Leads, Customers, Recovery, Follow-ups (PLAN-ui.md step 2, first half)
+
+- **Navigation**: Leads and Customers are bar items (`isAvailable: true`). Recovery and Follow-ups are pages of the Leads section
+  (`NavigationItem.parent = "leads"`): `foldSections` folds them into the visible parent, which is then current on all three pages,
+  and the pages show a `SegmentedNav` switcher (Leads · Recovery · Follow-ups) built from the same permission-filtered list
+  (`sectionPages`). A child whose parent is not visible keeps its own place in the bar; the small-screen menu lists children under
+  their section. All four use `unitScopedPermission` (`leads.view`, `customers.view`, `recovery.view`, `follow_ups.view`), the pilot's
+  office rule. Chosen over a "More" menu: the three are one workspace (§5.6) and people move between them all day.
+- **The bar grew**, so the jobs search pill shows from 1536 px (`2xl`); between 1024 and 1536 px people search on the Jobs page
+  (the small-screen menu still has it). A parallel wave adds Finance / Team / Reports: the same fold keeps the bar short.
+- **Customer page is a page, not a drawer** (`/customers/[id]`, the hub): its guard is the service (`getCustomer` 404/403), not the
+  unit-scope nav rule, so Lead Operations (customers `lead_related`) can open customers from leads and cases although the directory
+  is not in their bar. Every part reads with the viewer's own rights: jobs and leads from `getCustomerHistory` (titles where `listJobs`
+  also returns the job), payments only with `finance_ledger.view` (`getCustomerBalance`: billed / collected / still owed, no estimate),
+  notes (`addNote`, append-only), open follow-ups about the customer, duplicate flags with Not a duplicate / Confirm (no merge).
+- **Lead queues** are one `listLeads` query each: New (`status=NEW`), Unassigned (`assigned=false`, the page keeps NEW / UNASSIGNED
+  because closed leads have no owner either), Mine (`assigneeEmployeeId=me`, hidden without an employee record), Contact due
+  (`followUpDue`), All. A lead linked to a known customer shows the customer's name, phone and address when it has none of its own.
+- **§25.1 in the UI**: the assign dialog warns and offers "Yes, reassign and record my reason" when the drawer sees an open contact
+  attempt (no outcome, not closed) by someone else; the service decides with the tenant's window (default 30 min) and its 409 maps to a
+  plain sentence. "Assign even if outside the lead's service area" is always offered (the service says when it is needed).
+  Logging a call without an outcome records an OPEN attempt ("Still on the call"), which is what makes the rule work.
+- **Conversion** uses `convertLead` with a "customer — address" choice: the lead's customer, else customers that match its phone /
+  name (`listCustomers`) or a LEAD_CUSTOMER flag; choosing one links the lead (service rule). No service lists job types, so a lead
+  without a job type cannot be converted here and the dialog says so; with no matching customer it says to add the customer first
+  (customer creation is not part of this wave).
+- **Recovery** sorts the page (up to 100 open cases) by priority, rule score, then the oldest outcome; `listCases` orders by outcome.
+  Money is always labelled: "Confirmed" (recorded with the recovery) or "≈ … Estimate" (`estimatedValueMinor`, else the visit's
+  value); never added together. The attempt dialog has no amount field and says "Recovery rules never offer discounts" (§9.6);
+  "Mark recovered" asks for the agreed amount (a fact). Presence is a word ("Still at the site / Has left / Not known" + reason).
+- **Follow-ups** is MY open tasks (`assigneeEmployeeId=me`) grouped Overdue / Later today / Upcoming in the viewer's zone, each with
+  its target link, Reschedule (`updateFollowUp` dueAt) and Mark done (`completeFollowUp`). No per-row sun button (one primary per screen).
+- **Names**: `loadPeopleWithViewer` adds the viewer's own name to the `listEmployees` names, so a Lead Operations Manager (whose
+  employee grant names the unresolved `lead_team` set) sees "Priya Shah" on her own calls and is offered "Me (Priya Shah)" to assign.
+- **Home**: "Waiting for you" recovery items now open `/recovery?case=<id>`.
+- **Plumbing**: `runAdminAction` takes optional `fieldErrors` (screen texts for validation / conflict fields); date + time inputs go
+  through `(app)/_lib/form-time.ts`. New components: `SegmentedNav`, `ActivityTimeline`, `DetailRow`, `MailIcon` (gallery + tests).
+- **i18n**: `LEADS.*`, `CUSTOMERS.*`, `RECOVERY_UI.*`, `FOLLOW_UPS.*`, `NAV.RECOVERY`, `NAV.FOLLOW_UPS`; he-IL version 4 rewords a few
+  statuses to natural Hebrew ("מתאים לעבודה", "הפך לעבודה", "דיברנו", "ממתין לאחראי", "יש אחראי", "דיברנו עם הלקוח").
+- **Demo seed** (`prisma/demo/demo-lead-ops.ts`, services only): owners, calls (one still open), a qualified lead, a lost one, two
+  possible duplicates, recovery work (attempts, an estimate, one recovered), nine follow-ups, customer notes, preferred languages and a
+  duplicate customer. Leads' `createdAt` is moved back over two days (demo only, like `backdateFinishedJobs`).
+- **E2E** (`e2e/wave2a.spec.ts`): the e2e tenant gets one customer + lead (services) and one recovery case written directly with its
+  outcome (as `tests/follow-ups/system-create.test.ts` does; making one through the engine needs a whole field visit) and a job type
+  (the e2e tenant has no operational catalogs).
+- **Known gaps**: no lead or customer creation / editing screens; no job-type picker (no service); the open-attempt warning ignores the
+  tenant's window; status entries written by a call show next to the call in the timeline; in the demo, status-history rows carry
+  the seed time while calls are backdated. Screenshots: `docs/ui-wave2/` (taken in business hours, no faketime needed).

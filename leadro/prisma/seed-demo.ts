@@ -5,6 +5,7 @@ import { registerNotificationTargets } from "../src/server/notification-targets"
 import { DEMO_OFFICE, DEMO_SLUG, DEMO_TECHNICIANS } from "./demo/demo-spec";
 import { createDemoCustomers, createDemoJobs, planDemoJobs } from "./demo/demo-jobs";
 import { activateDemoRecoveryRule, backdateFinishedJobs, prepareDemoDispatch, createDemoLeads, recordDemoPayments, requestDemoAdjustment, startDemoShifts } from "./demo/demo-extras";
+import { createDemoLeadWork } from "./demo/demo-lead-ops";
 import { createDemoWorld } from "./demo/demo-world";
 import { seedDemoDevelopment, seedDemoFinance, seedDemoMetrics, seedDemoTeam } from "./demo/demo-people";
 
@@ -44,6 +45,7 @@ async function main(): Promise<void> {
   const payments = await recordDemoPayments(world, jobs);
   await requestDemoAdjustment(world, jobs);
   const leads = await createDemoLeads(world);
+  const leadWork = await createDemoLeadWork(world, customers, now);
   await prepareDemoDispatch(world, jobs);
   await backdateFinishedJobs(world, jobs, now);
   // UI wave 2b: finance desk, HR training, published metrics and development (after the backdating: metrics read the stamps).
@@ -54,7 +56,7 @@ async function main(): Promise<void> {
 
   const counts = jobs.reduce<Record<string, number>>((acc, job) => ({ ...acc, [job.state]: (acc[job.state] ?? 0) + 1 }), {});
   console.log(`demo company "${DEMO_SLUG}" created (DEMO DATA, fictional):`);
-  console.log(`  ${customers.length} customers, ${jobs.length} jobs ${JSON.stringify(counts)}, ${shifts} open shifts, ${payments} payments, ${leads} leads`);
+  console.log(`  ${customers.length} customers, ${jobs.length} jobs ${JSON.stringify(counts)}, ${shifts} open shifts, ${payments} payments, ${leadWork.leads} leads (${leads} arrived today), ${leadWork.tasks} follow-ups`);
   console.log(`  sign in with company code "${DEMO_SLUG}" and SEED_PASSWORD as:`);
   for (const person of DEMO_OFFICE) console.log(`    ${person.login}@${DEMO_SLUG}.example.test  (${person.jobTitle})`);
   console.log(`    ${DEMO_TECHNICIANS[0].login}@${DEMO_SLUG}.example.test  (technician; ${DEMO_TECHNICIANS.length} in total)`);

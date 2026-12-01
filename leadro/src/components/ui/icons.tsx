@@ -85,6 +85,7 @@ export const UserIcon = glyph(<><circle cx="10" cy="7" r="3.5" /><path d="M3.5 1
 export const BellIcon = glyph(<><path d="M5 8a5 5 0 0 1 10 0c0 5 2 6 2 6H3s2-1 2-6" /><path d="M8.5 17a1.8 1.8 0 0 0 3 0" /></>);
 export const CalendarIcon = glyph(<><rect x="3" y="4" width="14" height="13" rx="2" /><path d="M3 8h14M7 2.5v3M13 2.5v3" /></>);
 export const ClockIcon = glyph(<><circle cx="10" cy="10" r="7.5" /><path d="M10 6v4l2.5 2" /></>);
+export const MailIcon = glyph(<><rect x="2.5" y="4.5" width="15" height="11" rx="2" /><path d="m3 5.5 7 5.5 7-5.5" /></>);
 export const PhoneIcon = glyph(<path d="M4.5 3h3l1.5 4-2 1.2a9 9 0 0 0 4.8 4.8L13 11l4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C8.6 16.5 3.5 11.4 3 4.6A1.5 1.5 0 0 1 4.5 3z" />);
 export const MapPinIcon = glyph(<><path d="M10 17.5s5.5-5 5.5-9.5a5.5 5.5 0 0 0-11 0c0 4.5 5.5 9.5 5.5 9.5z" /><circle cx="10" cy="8" r="2" /></>);
 export const NavigationIcon = glyph(<path d="M17 3 3 9l6 2 2 6z" />);
