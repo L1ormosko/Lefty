@@ -2020,6 +2020,24 @@
     "RECOVERY_UI.ERROR_ASSIGNEE": "Esta persona no puede atender casos en esta zona.",
     "RECOVERY_UI.ERROR_REASON": "Indique el resultado final para cerrar el caso.",
     "RECOVERY_UI.ERROR_AMOUNT": "Escriba el monto acordado, por ejemplo 450 o 450.00.",
-    "RECOVERY_UI.ERROR_COLLECTED": "Lo cobrado no puede superar lo acordado."
+    "RECOVERY_UI.ERROR_COLLECTED": "Lo cobrado no puede superar lo acordado.",
+    "FOLLOW_UPS.TITLE": "Mis seguimientos",
+    "FOLLOW_UPS.INTRO": "Llamadas y revisiones que prometió. Termínelas o muévalas a un mejor momento.",
+    "FOLLOW_UPS.OVERDUE": "Vencidos",
+    "FOLLOW_UPS.TODAY": "Más tarde hoy",
+    "FOLLOW_UPS.UPCOMING": "Próximos",
+    "FOLLOW_UPS.NONE_OVERDUE": "Nada vencido. Bien hecho.",
+    "FOLLOW_UPS.NONE_TODAY": "Nada más para hoy.",
+    "FOLLOW_UPS.NONE_UPCOMING": "Nada planificado todavía.",
+    "FOLLOW_UPS.EMPTY_TITLE": "No tiene seguimientos",
+    "FOLLOW_UPS.EMPTY_DESCRIPTION": "Los seguimientos aparecen aquí cuando una llamada o visita necesita un paso suyo.",
+    "FOLLOW_UPS.NO_EMPLOYEE_TITLE": "Los seguimientos son de los empleados",
+    "FOLLOW_UPS.NO_EMPLOYEE_DESCRIPTION": "Su acceso no tiene ficha de empleado, así que no se le pueden asignar tareas.",
+    "FOLLOW_UPS.OPEN_TARGET": "Abrir",
+    "FOLLOW_UPS.RESCHEDULE": "Reprogramar",
+    "FOLLOW_UPS.WAS_DUE": "Vence actualmente {when}.",
+    "FOLLOW_UPS.WHAT_HAPPENED": "Qué pasó (opcional)",
+    "FOLLOW_UPS.DONE_OK": "Listo. Buen trabajo.",
+    "FOLLOW_UPS.RESCHEDULED_OK": "Movido al nuevo horario."
   }
 }

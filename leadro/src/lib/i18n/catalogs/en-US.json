@@ -2020,6 +2020,24 @@
     "RECOVERY_UI.ERROR_ASSIGNEE": "This person cannot work cases in this area.",
     "RECOVERY_UI.ERROR_REASON": "Give the final outcome to close the case.",
     "RECOVERY_UI.ERROR_AMOUNT": "Enter the agreed amount, for example 450 or 450.00.",
-    "RECOVERY_UI.ERROR_COLLECTED": "The collected amount cannot be more than the agreed amount."
+    "RECOVERY_UI.ERROR_COLLECTED": "The collected amount cannot be more than the agreed amount.",
+    "FOLLOW_UPS.TITLE": "My follow-ups",
+    "FOLLOW_UPS.INTRO": "Calls and checks you promised. Finish them, or move them to a better time.",
+    "FOLLOW_UPS.OVERDUE": "Overdue",
+    "FOLLOW_UPS.TODAY": "Later today",
+    "FOLLOW_UPS.UPCOMING": "Upcoming",
+    "FOLLOW_UPS.NONE_OVERDUE": "Nothing overdue. Well done.",
+    "FOLLOW_UPS.NONE_TODAY": "Nothing else for today.",
+    "FOLLOW_UPS.NONE_UPCOMING": "Nothing planned yet.",
+    "FOLLOW_UPS.EMPTY_TITLE": "No follow-ups for you",
+    "FOLLOW_UPS.EMPTY_DESCRIPTION": "Follow-ups appear here when a call or a visit needs a next step from you.",
+    "FOLLOW_UPS.NO_EMPLOYEE_TITLE": "Follow-ups belong to employees",
+    "FOLLOW_UPS.NO_EMPLOYEE_DESCRIPTION": "Your login has no employee record, so no task can be assigned to you.",
+    "FOLLOW_UPS.OPEN_TARGET": "Open",
+    "FOLLOW_UPS.RESCHEDULE": "Reschedule",
+    "FOLLOW_UPS.WAS_DUE": "Currently due {when}.",
+    "FOLLOW_UPS.WHAT_HAPPENED": "What happened (optional)",
+    "FOLLOW_UPS.DONE_OK": "Done. Nice work.",
+    "FOLLOW_UPS.RESCHEDULED_OK": "Moved to the new time."
   }
 }
