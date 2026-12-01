@@ -75,6 +75,8 @@ export interface AdminActionOptions {
   revalidate: string[];
   /** Runs the service call(s). Returns the translated success text. */
   run: (context: AdminActionContext, formData: FormData) => Promise<string>;
+  /** Screen-specific wording of a refusal (e.g. the finance services' detail codes); null falls back to the shared texts. */
+  errorMessage?: (error: unknown, t: TranslateFn) => string | null;
 }
 
 /**
@@ -96,7 +98,7 @@ export async function runAdminAction(formData: FormData, options: AdminActionOpt
   } catch (error) {
     // The enforcement helpers inside services stay silent, so refusals of web actions are audited here.
     if (error instanceof ForbiddenError || error instanceof NotFoundError) await recordAuthzDenial(page.actor, null, context.ctx);
-    return { error: adminErrorMessage(error, page.t) };
+    return { error: options.errorMessage?.(error, page.t) ?? adminErrorMessage(error, page.t) };
   }
 }
 
