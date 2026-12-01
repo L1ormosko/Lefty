@@ -19,7 +19,6 @@ import type { DemoWorld } from "./demo-world";
  */
 
 const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
 
 async function jobTypeId(world: DemoWorld, code: string): Promise<string> {
   const row = await withTenant(world.tenantId, (tx) => tx.jobType.findFirstOrThrow({ where: { code }, select: { id: true } }));
