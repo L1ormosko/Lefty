@@ -2148,6 +2148,9 @@
     "ME.CHALLENGE_HINT": "RR. HH. lo revisa y le comunica su decisión. Nada cambia hasta entonces.",
     "ME.CHALLENGE_STATEMENT": "Qué está mal",
     "ME.CHALLENGE_SEND": "Enviar a RR. HH.",
-    "ME.CHALLENGE_SENT": "Enviado. RR. HH. lo revisará."
+    "ME.CHALLENGE_SENT": "Enviado. RR. HH. lo revisará.",
+    "FINANCE_UI.VISIT": "Visita",
+    "FINANCE_UI.VISIT_HINT": "Visitas cuyo dinero puede ver, las más recientes primero.",
+    "FINANCE_UI.VISIT_CHOICE": "{date} · cobrado {amount}"
   }
 }

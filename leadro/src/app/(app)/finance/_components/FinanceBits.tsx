@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { Pill, type PillTone } from "@/components/ui";
+import { Pill, Select, TextInput, type PillTone } from "@/components/ui";
 import type { MessageKey, TranslateFn } from "@/lib/i18n";
+import { AdminField } from "../../admin/_components/AdminField";
+import type { JobChoice } from "../_lib/finance-data";
 
 /** Status words of finance records in the identity's colours (the word always carries the meaning). */
 const TONES: Record<string, PillTone> = {
@@ -49,4 +51,20 @@ export function JobLabel({ label, t }: { label: string | null | undefined; t: Tr
 export function personName(userId: string | null | undefined, names: ReadonlyMap<string, string>, t: TranslateFn): string {
   if (!userId) return t("FINANCE.LEDGER.SYSTEM_ACTOR");
   return names.get(userId) ?? t("FINANCE_UI.SOMEONE");
+}
+
+/** The job of a money form: a typed job number, or (for Finance, who never sees job numbers) a pick from visits with money. */
+export function JobField({ choice, id, t }: { choice: JobChoice; id: string; t: TranslateFn }) {
+  if (choice.mode === "choose") {
+    return (
+      <AdminField label={t("FINANCE_UI.VISIT")} htmlFor={id} hint={t("FINANCE_UI.VISIT_HINT")} required>
+        <Select id={id} name="jobId" required placeholder={t("ADMIN.CHOOSE")} options={choice.options} />
+      </AdminField>
+    );
+  }
+  return (
+    <AdminField label={t("FINANCE_UI.JOB_NUMBER")} htmlFor={id} hint={t("FINANCE_UI.JOB_NUMBER_HINT")} required>
+      <TextInput id={id} name="jobNumber" inputMode="numeric" dir="ltr" required maxLength={12} />
+    </AdminField>
+  );
 }

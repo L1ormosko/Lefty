@@ -2,6 +2,8 @@ import type { MessageKey, TranslateFn } from "@/lib/i18n";
 import { can } from "@/server/authz";
 import { AppError, ForbiddenError, NotFoundError, ValidationError, type Actor } from "@/server/core";
 import { getJob, listJobs } from "@/server/jobs";
+import { listChargesToConfirm } from "@/server/payments";
+import { formatMoney, formatShortDate } from "../../../_lib/format";
 
 /**
  * Read helpers of the finance workspace (spec 5.7). Names and job labels are resolved with the VIEWER's actor for the rows on
@@ -56,6 +58,34 @@ export async function loadJobLabels(actor: Actor, jobIds: ReadonlyArray<string |
 
 /** True when the viewer can read at least one of the jobs on screen (else the Job column says nothing and is left out). */
 export const anyJobVisible = (labels: ReadonlyMap<string, string | null>): boolean => [...labels.values()].some((label) => label !== null);
+
+/**
+ * How the viewer names a job in the "record payment" / "request adjustment" forms. People who see job numbers type one.
+ * Finance reads jobs through the `financial` field set only (no number, no title), so they pick the job from the visits whose
+ * money they can see (`listChargesToConfirm`), labelled by date and charged amount.
+ */
+export type JobChoice = { mode: "number" } | { mode: "choose"; options: Array<{ value: string; label: string }> };
+
+export async function loadJobChoice(actor: Actor, t: TranslateFn, locale: string, timeZone: string): Promise<JobChoice> {
+  let charges;
+  try {
+    charges = await listChargesToConfirm(actor, { state: "all", limit: 60 });
+  } catch (error) {
+    if (error instanceof ForbiddenError) return { mode: "number" };
+    throw error;
+  }
+  const labels = await loadJobLabels(actor, charges.data.slice(0, 1).map((charge) => charge.jobId));
+  if (charges.data.length === 0 || anyJobVisible(labels)) return { mode: "number" };
+  const seen = new Set<string>();
+  const options: Array<{ value: string; label: string }> = [];
+  for (const charge of charges.data) {
+    if (seen.has(charge.jobId)) continue;
+    seen.add(charge.jobId);
+    const amount = charge.chargedAmountMinor !== null ? formatMoney(charge.chargedAmountMinor, charge.currency, locale) : "—";
+    options.push({ value: charge.jobId, label: t("FINANCE_UI.VISIT_CHOICE", { date: formatShortDate(charge.occurredAt, locale, timeZone), amount }) });
+  }
+  return { mode: "choose", options };
+}
 
 /** The job behind a number typed by a person ("41" or "#41"), through the jobs search the viewer can use. */
 export async function jobIdOfNumber(actor: Actor, text: string | undefined): Promise<string> {

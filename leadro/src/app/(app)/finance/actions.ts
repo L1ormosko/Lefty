@@ -50,7 +50,7 @@ export async function recordPaymentAction(_previous: FormState, formData: FormDa
     ...common,
     run: async ({ actor, ctx, t }, data) => {
       const values = formValues(data);
-      const jobId = await jobIdOfNumber(actor, values.jobNumber);
+      const jobId = values.jobId ?? (await jobIdOfNumber(actor, values.jobNumber));
       const input = parseWith(recordPaymentSchema, { jobId, method: values.method, amountMinor: amountOf(values, values.currency ?? "USD"), reference: values.reference, status: values.status ?? "RECEIVED" });
       await recordManualPayment(actor, ctx, input, values.requestKey ?? null);
       return t("FINANCE_UI.PAYMENT_RECORDED");
@@ -88,7 +88,7 @@ export async function requestAdjustmentAction(_previous: FormState, formData: Fo
     ...common,
     run: async ({ actor, ctx, t }, data) => {
       const values = formValues(data);
-      const jobId = await jobIdOfNumber(actor, values.jobNumber);
+      const jobId = values.jobId ?? (await jobIdOfNumber(actor, values.jobNumber));
       const amount = amountOf(values, values.currency ?? "USD");
       const signed = values.direction === "CREDIT" ? `-${amount}` : amount;
       const result = await requestAdjustment(actor, ctx, parseWith(requestAdjustmentSchema, { jobId, amountMinor: signed, reasonCode: values.reasonCode, reason: values.reason }), values.requestKey ?? null);

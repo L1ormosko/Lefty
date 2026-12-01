@@ -10,11 +10,11 @@ import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
 import { forbiddenAsNull } from "../../admin/_lib/options";
 import { requestAdjustmentAction } from "../actions";
-import { anyJobVisible, loadJobLabels } from "../_lib/finance-data";
-import { JobLabel, RequestKey, StatusPill, personName } from "./FinanceBits";
+import { anyJobVisible, loadJobLabels, type JobChoice } from "../_lib/finance-data";
+import { JobField, JobLabel, RequestKey, StatusPill, personName } from "./FinanceBits";
 
 /** The "request adjustment" dialog: a credit or a debit on a job, with a reason code and the reason in words. */
-export function RequestAdjustmentDialog({ t, primary = true }: { t: TranslateFn; primary?: boolean }) {
+export function RequestAdjustmentDialog({ t, choice, primary = true }: { t: TranslateFn; choice: JobChoice; primary?: boolean }) {
   return (
     <ActionDialog
       triggerLabel={t("FINANCE_UI.REQUEST_ADJUSTMENT")}
@@ -28,9 +28,7 @@ export function RequestAdjustmentDialog({ t, primary = true }: { t: TranslateFn;
     >
       <RequestKey />
       <input type="hidden" name="currency" value="USD" />
-      <AdminField label={t("FINANCE_UI.JOB_NUMBER")} htmlFor="adj-job" hint={t("FINANCE_UI.JOB_NUMBER_HINT")} required>
-        <TextInput id="adj-job" name="jobNumber" inputMode="numeric" dir="ltr" required maxLength={12} />
-      </AdminField>
+      <JobField choice={choice} id="adj-job" t={t} />
       <div className="grid grid-cols-2 gap-3">
         <AdminField label={t("FINANCE_UI.DIRECTION")} htmlFor="adj-direction" required>
           <Select id="adj-direction" name="direction" required defaultValue="CREDIT" options={(["CREDIT", "DEBIT"] as const).map((value) => ({ value, label: t(`FINANCE.ADJUSTMENT.DIRECTION.${value}`) }))} />

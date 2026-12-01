@@ -9,13 +9,13 @@ import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
 import { CursorPager } from "../../admin/_components/CursorPager";
 import { recordPaymentAction, requestRefundAction } from "../actions";
-import { anyJobVisible, loadJobLabels } from "../_lib/finance-data";
-import { JobLabel, RequestKey, StatusPill } from "./FinanceBits";
+import { anyJobVisible, loadJobLabels, type JobChoice } from "../_lib/finance-data";
+import { JobField, JobLabel, RequestKey, StatusPill } from "./FinanceBits";
 
 const STATUSES = ["RECEIVED", "PENDING", "FAILED", "VOIDED"] as const;
 
 /** The "record payment" dialog (the tab's primary action). */
-export function RecordPaymentDialog({ t, primary = true }: { t: TranslateFn; primary?: boolean }) {
+export function RecordPaymentDialog({ t, choice, primary = true }: { t: TranslateFn; choice: JobChoice; primary?: boolean }) {
   return (
     <ActionDialog
       triggerLabel={t("FINANCE.PAYMENT.RECORD")}
@@ -28,9 +28,7 @@ export function RecordPaymentDialog({ t, primary = true }: { t: TranslateFn; pri
       action={recordPaymentAction}
     >
       <RequestKey />
-      <AdminField label={t("FINANCE_UI.JOB_NUMBER")} htmlFor="pay-job" hint={t("FINANCE_UI.JOB_NUMBER_HINT")} required>
-        <TextInput id="pay-job" name="jobNumber" inputMode="numeric" dir="ltr" required maxLength={12} />
-      </AdminField>
+      <JobField choice={choice} id="pay-job" t={t} />
       <div className="grid grid-cols-2 gap-3">
         <AdminField label={t("FINANCE_UI.AMOUNT")} htmlFor="pay-amount" required>
           <TextInput id="pay-amount" name="amount" inputMode="decimal" dir="ltr" required maxLength={20} placeholder="0.00" />

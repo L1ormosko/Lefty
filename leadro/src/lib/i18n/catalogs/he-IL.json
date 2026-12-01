@@ -2148,6 +2148,9 @@
     "ME.CHALLENGE_HINT": "משאבי אנוש יבדקו ויעדכנו אתכם בהחלטה. עד אז שום דבר לא משתנה.",
     "ME.CHALLENGE_STATEMENT": "מה לא נכון",
     "ME.CHALLENGE_SEND": "שליחה למשאבי אנוש",
-    "ME.CHALLENGE_SENT": "נשלח. משאבי אנוש יבדקו."
+    "ME.CHALLENGE_SENT": "נשלח. משאבי אנוש יבדקו.",
+    "FINANCE_UI.VISIT": "ביקור",
+    "FINANCE_UI.VISIT_HINT": "ביקורים שאתם רואים את הכספים שלהם, החדשים קודם.",
+    "FINANCE_UI.VISIT_CHOICE": "{date} · חויב {amount}"
   }
 }

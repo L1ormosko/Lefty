@@ -85,7 +85,8 @@ export async function seedE2e(): Promise<E2eFixture> {
 
   return {
     password,
-    employeeCount: main.people.length,
+    // Every employee of the tenant (the role-template people, the seeded technicians and the second finance user).
+    employeeCount: await withTenant(main.tenantId, (tx) => tx.employee.count()),
     ceo: { email: emailOf("owner"), tenantSlug: main.slug, totpSecretBase32: base32Encode(totpSecret) },
     cityManager: {
       email: emailOf("city-manager"),

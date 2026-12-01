@@ -2148,6 +2148,9 @@
     "ME.CHALLENGE_HINT": "HR reviews it and tells you what they decided. Nothing changes until then.",
     "ME.CHALLENGE_STATEMENT": "What is wrong",
     "ME.CHALLENGE_SEND": "Send to HR",
-    "ME.CHALLENGE_SENT": "Sent. HR will review it."
+    "ME.CHALLENGE_SENT": "Sent. HR will review it.",
+    "FINANCE_UI.VISIT": "Visit",
+    "FINANCE_UI.VISIT_HINT": "Visits whose money you can see, newest first.",
+    "FINANCE_UI.VISIT_CHOICE": "{date} · charged {amount}"
   }
 }

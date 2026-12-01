@@ -20,7 +20,7 @@ import { CorrectionsTab, RequestAdjustmentDialog } from "./_components/Correctio
 import { FlagsTab } from "./_components/FlagsTab";
 import { PaymentsTab, RecordPaymentDialog } from "./_components/PaymentsTab";
 import { ReconciliationTab } from "./_components/ReconciliationTab";
-import { visibleFinanceTabs, type FinanceTab } from "./_lib/finance-data";
+import { loadJobChoice, visibleFinanceTabs, type FinanceTab } from "./_lib/finance-data";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -90,7 +90,9 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const requested = queryParam(params, "tab") as FinanceTab | undefined;
   const tab: FinanceTab = requested && tabs.includes(requested) ? requested : "overview";
   const [mayRecord, mayAdjust] = await Promise.all([can(actor, "finance_payments.create"), can(actor, "finance_adjustments.create")]);
-  const primary = tab === "corrections" ? (mayAdjust.allowed ? <RequestAdjustmentDialog t={t} /> : null) : mayRecord.allowed ? <RecordPaymentDialog t={t} /> : null;
+  const needsJob = tab === "corrections" ? mayAdjust.allowed : mayRecord.allowed;
+  const choice = needsJob ? await loadJobChoice(actor, t, locale, timeZone) : null;
+  const primary = !choice ? null : tab === "corrections" ? <RequestAdjustmentDialog t={t} choice={choice} /> : <RecordPaymentDialog t={t} choice={choice} />;
   const props = { actor, t, locale, timeZone };
 
   return (

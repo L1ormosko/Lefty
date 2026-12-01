@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { TopNav, Wordmark, focusRing, cx } from "@/components/ui";
+import { SearchIcon, TopNav, Wordmark, focusRing, cx } from "@/components/ui";
 import { LocaleSwitcherForPage } from "../_components/LocaleSwitcherForPage";
 import { loadAccountSummary } from "../_lib/account-queries";
 import { requireFullSession } from "../_lib/page-context";

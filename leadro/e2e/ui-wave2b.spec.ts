@@ -16,8 +16,8 @@ async function signInWithMfa(browser: Browser, user: E2eUser & { totpSecretBase3
 
 test.describe.configure({ timeout: 180_000 });
 
-test("Finance asks for a credit on a job and a SECOND finance person approves it (separation of duties)", async ({ browser }) => {
-  const requester = await signInWithMfa(browser, w.finance);
+test("the Owner asks for a credit on a job and a finance user approves it; the requester cannot decide it (separation of duties)", async ({ browser }) => {
+  const requester = await signInWithMfa(browser, fixture.ceo);
   await requester.goto("/finance?tab=corrections");
   await expect(requester.getByRole("heading", { level: 1, name: text("en-US", "NAV.FINANCE") })).toBeVisible();
   await requester.getByRole("button", { name: text("en-US", "FINANCE_UI.REQUEST_ADJUSTMENT") }).click();
@@ -35,6 +35,7 @@ test("Finance asks for a credit on a job and a SECOND finance person approves it
   await expect(requester.getByText(text("en-US", "FINANCE_UI.QUEUE_EMPTY_TITLE"))).toBeVisible();
   await requester.context().close();
 
+  // Finance never sees job numbers (their grant is the `financial` field set), but the request is in their queue.
   const approver = await signInWithMfa(browser, w.finance2);
   await approver.goto("/finance?tab=approvals");
   const item = approver.getByRole("listitem").filter({ hasText: "Technician arrived late" });
@@ -42,7 +43,8 @@ test("Finance asks for a credit on a job and a SECOND finance person approves it
   await item.getByRole("button", { name: text("en-US", "APPROVAL.DECISION.APPROVE") }).click();
   const decision = approver.getByRole("dialog", { name: text("en-US", "FINANCE_UI.APPROVE_TITLE") });
   await decision.getByRole("button", { name: text("en-US", "APPROVAL.DECISION.APPROVE") }).click();
-  await expect(approver.getByRole("status").filter({ hasText: text("en-US", "FINANCE_UI.APPROVED_OK") })).toBeVisible();
+  // Decided: it leaves the queue (the page re-renders without it).
+  await expect(item).toHaveCount(0);
 
   await approver.goto("/finance?tab=corrections");
   const row = approver.getByRole("row").filter({ hasText: "Technician arrived late" });
