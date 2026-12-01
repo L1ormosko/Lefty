@@ -8,6 +8,7 @@ import { base32Encode, generateTotpSecret } from "@/lib/totp";
 import { seedTenant } from "../../prisma/seed/seed-tenant";
 import { TENANT_SPECS, type TenantSpec } from "../../prisma/seed/tenant-specs";
 import type { E2eFixture } from "./fixture";
+import { seedWave2b } from "./seed-wave2b";
 import { E2E_DATABASE_URL } from "./test-database";
 
 /** Prefix that marks the tenants this suite creates, so they are easy to find and clean up by hand. */
@@ -74,6 +75,7 @@ export async function seedE2e(): Promise<E2eFixture> {
     });
   });
 
+  const wave2b = await seedWave2b(main.tenantId, main.slug, passwordHash);
   const foreign = await withTenant(other.tenantId, (tx) => tx.employee.findFirstOrThrow({ select: { id: true } }));
   const own = await withTenant(main.tenantId, (tx) =>
     tx.employee.findFirstOrThrow({ where: { email: emailOf("owner") }, select: { id: true, firstName: true, lastName: true } }),
@@ -95,5 +97,11 @@ export async function seedE2e(): Promise<E2eFixture> {
     lockoutTarget: { email: emailOf("dispatcher"), tenantSlug: main.slug },
     ownEmployee: { id: own.id, fullName: `${own.firstName} ${own.lastName}` },
     foreignEmployeeId: foreign.id,
+    wave2b: {
+      ...wave2b,
+      finance: { ...wave2b.finance, tenantSlug: main.slug },
+      finance2: { ...wave2b.finance2, tenantSlug: main.slug },
+      hr: { ...wave2b.hr, tenantSlug: main.slug },
+    },
   };
 }

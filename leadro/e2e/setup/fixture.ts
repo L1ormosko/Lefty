@@ -30,6 +30,17 @@ export interface E2eFixture {
   ownEmployee: { id: string; fullName: string };
   /** An employee of a DIFFERENT tenant, for the isolation spec. */
   foreignEmployeeId: string;
+  wave2b: Wave2bE2e;
+}
+
+/** UI wave 2b (finance, team, reports): see `seed-wave2b.ts`. */
+export interface Wave2bE2e {
+  jobNumber: string;
+  technicianEmployeeId: string;
+  courseName: string;
+  finance: E2eUser & { totpSecretBase32: string };
+  finance2: E2eUser & { totpSecretBase32: string };
+  hr: E2eUser & { totpSecretBase32: string };
 }
 
 export const FIXTURE_ENV_VAR = "E2E_FIXTURE";

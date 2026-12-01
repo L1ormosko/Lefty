@@ -14,6 +14,10 @@ import {
   SkeletonList,
   Pill,
   SegmentBar,
+  Sparkline,
+  BarList,
+  Figure,
+  FigurePanel,
   SunMark,
   Tabs,
   TopNavLink,
@@ -108,6 +112,28 @@ export function UiGallery({ dir }: { dir: "ltr" | "rtl" }) {
           ]}
         />
       </Card>
+      {/* UI wave 2b: dashboard panels drawn with plain SVG / elements (no chart library). */}
+      <FigurePanel label="Finance totals" columns={3}>
+        <Figure label="Charged revenue" value="$32,369.00" note="77 records counted" aside={<Sparkline values={[12, 18, 15, 22, 27]} label="Trend of charged revenue over the range" />} />
+        <Figure label="Collected revenue" value={["$23,159.00", "€1,200.00"]} note="One line per currency, never summed" />
+        <Figure label="Open reconciliation exceptions" value="48" hot href="#" />
+        <Figure label="Open recovery value" value="$8,677.00" tag={<Pill tone="field">Estimate</Pill>} />
+        <Figure label="Refunds" value="—" note="Nothing recorded in this period" />
+      </FigurePanel>
+      <Card title="Charged revenue by state">
+        <BarList
+          label="Charged revenue by state"
+          items={[
+            { id: "tx", label: "Texas", value: 27112, display: "$27,112.00" },
+            { id: "fl", label: "Florida", value: 5257, display: "$5,257.00", note: "38 records counted" },
+          ]}
+        />
+      </Card>
+      <div className="flex flex-wrap items-center gap-6 rounded-panel border border-line bg-surface p-4">
+        <Sparkline values={[0.6, 0.7, null, 0.8, 0.75]} label="Trend with a gap" />
+        <Sparkline values={[5, 3, 4, 2]} tone="coral" label="Falling trend" />
+        <span className="text-sm text-ink-muted">Sparklines: a gap for a period without data; mirrored in RTL.</span>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <Pill tone="done">Completed</Pill>
         <Pill tone="field">In progress</Pill>

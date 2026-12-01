@@ -10,11 +10,14 @@ test("the CEO signs in with MFA, sees every admin screen and the whole employee 
 
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(await navigationPaths(page)).toEqual([
-    // The top bar: Today, Dispatch, Jobs, Team, My day (the seeded CEO has an employee record and may record shifts) …
+    // The top bar: Today, Dispatch, Jobs, Finance, Team, Reports, My day (the seeded CEO has an employee record and may record
+    // shifts) …
     "/",
     "/dispatch",
     "/jobs",
-    "/admin/employees",
+    "/finance",
+    "/team",
+    "/reports",
     "/tech",
     // … and the gear menu with the company set-up screens.
     "/admin/company",
@@ -29,7 +32,7 @@ test("the CEO signs in with MFA, sees every admin screen and the whole employee 
   await expect(page.getByRole("heading", { level: 1, name: text("en-US", "ADMIN.ORG_TITLE") })).toBeVisible();
 
   await page.getByRole("link", { name: text("en-US", "NAV.TEAM"), exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: text("en-US", "ADMIN.EMPLOYEES_TITLE") })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: text("en-US", "NAV.TEAM") })).toBeVisible();
   // One body row per employee of the tenant (the header row is not counted).
   await expect(page.getByRole("row")).toHaveCount(fixture.employeeCount + 1);
   await expect(page.getByRole("cell", { name: "E-0001", exact: true })).toBeVisible();

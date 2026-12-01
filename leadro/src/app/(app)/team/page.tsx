@@ -81,6 +81,7 @@ export default async function TeamPage({ searchParams }: { searchParams: SearchP
               );
             },
           },
+          { key: "number", header: t("ADMIN.EMPLOYEE_NUMBER"), cell: (row) => <span dir="ltr" className="tabular-nums text-ink-muted">{row.employeeNumber === undefined ? hidden : String(row.employeeNumber ?? "—")}</span> },
           { key: "title", header: t("ADMIN.EMPLOYEE_JOB_TITLE"), cell: (row) => <span className="text-ink-muted">{row.jobTitle === undefined ? hidden : String(row.jobTitle ?? "—")}</span> },
           {
             key: "unit",
