@@ -20,7 +20,7 @@ type TargetType = "PERFORMANCE_METRIC_VALUE" | "TRAINING_RECORD" | "COACHING_REC
 /** "This is not right" on one of the person's own records: a short statement goes to HR (the service checks ownership). */
 function ChallengeButton({ targetType, targetId, t }: { targetType: TargetType; targetId: string; t: TranslateFn }) {
   return (
-    <ActionDialog triggerLabel={t("ME.CHALLENGE")} title={t("ME.CHALLENGE_TITLE")} description={t("ME.CHALLENGE_HINT")} submitLabel={t("ME.CHALLENGE_SEND")} cancelLabel={t("COMMON.CANCEL")} closeLabel={t("COMMON.CLOSE")} action={raiseChallengeAction}>
+    <ActionDialog triggerVariant="link" triggerLabel={t("ME.CHALLENGE")} title={t("ME.CHALLENGE_TITLE")} description={t("ME.CHALLENGE_HINT")} submitLabel={t("ME.CHALLENGE_SEND")} cancelLabel={t("COMMON.CANCEL")} closeLabel={t("COMMON.CLOSE")} action={raiseChallengeAction}>
       <input type="hidden" name="targetType" value={targetType} />
       <input type="hidden" name="targetId" value={targetId} />
       <AdminField label={t("ME.CHALLENGE_STATEMENT")} htmlFor={`challenge-${targetId}`} required>

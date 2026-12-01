@@ -74,8 +74,13 @@ function MetricRow({ entry, t, locale, extra }: { entry: MetricEntry; t: Transla
           {entry.enoughData
             ? t("PEOPLE.METRIC_FROM", { numerator: formatCount(entry.numerator, locale), denominator: formatCount(entry.denominator, locale) })
             : t("PERFORMANCE.NOT_ENOUGH_DATA")}
-          {" · "}
-          {t("PERFORMANCE.SAMPLE", { count: formatCount(entry.sampleSize, locale) })}
+          {/* The sample is the denominator for most kinds; say it separately only when it differs. */}
+          {!entry.enoughData || entry.sampleSize !== entry.denominator ? (
+            <>
+              {" · "}
+              {t("PERFORMANCE.SAMPLE", { count: formatCount(entry.sampleSize, locale) })}
+            </>
+          ) : null}
           {entry.evidenceCount !== null ? (
             <>
               {" · "}

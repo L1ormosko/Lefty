@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useId, useState, type ReactNode } from "react";
-import { Dialog, buttonClasses } from "@/components/ui";
+import { Dialog, buttonClasses, cx, focusRing } from "@/components/ui";
 import { FormAlert } from "../../../_components/FormAlert";
 import { INITIAL_FORM_STATE, type FormState } from "../../../_lib/form-state";
 
@@ -10,7 +10,8 @@ export type FormAction = (previous: FormState, formData: FormData) => Promise<Fo
 export interface ActionDialogProps {
   /** Already-translated text of the button that opens the dialog. */
   triggerLabel: string;
-  triggerVariant?: "primary" | "secondary" | "danger";
+  /** `link`: a quiet text trigger for secondary per-row actions (e.g. "This is not right" on a record). */
+  triggerVariant?: "primary" | "secondary" | "danger" | "link";
   title: string;
   description?: string;
   submitLabel: string;
@@ -77,7 +78,7 @@ export function ActionDialog({ triggerLabel, triggerVariant = "secondary", ...di
     <>
       <button
         type="button"
-        className={buttonClasses[triggerVariant]}
+        className={triggerVariant === "link" ? cx("rounded text-sm font-medium text-teal-700 underline-offset-4 hover:underline", focusRing) : buttonClasses[triggerVariant]}
         onClick={() => {
           setMessage(null);
           setOpen(true);
