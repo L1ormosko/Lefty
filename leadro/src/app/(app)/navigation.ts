@@ -37,6 +37,12 @@ export interface NavigationItem {
    * LEGAL_ENTITY, ORG_UNIT). A Technician holds `jobs.view` over ASSIGNED jobs only; their screen is the field app.
    */
   unitScopedPermission?: string;
+  /**
+   * The bar section this screen belongs to (UI wave 2a): the bar shows the section once (`leads`) and its pages appear as
+   * a switcher on the page itself (Leads · Recovery · Follow-ups). When the person cannot see the parent, the child takes
+   * its own place in the bar, so a permission is never hidden behind a section they cannot open.
+   */
+  parent?: string;
   /** Field app: visible to people with an employee record who may record their own shift. */
   fieldWorker?: boolean;
   /**
@@ -53,8 +59,11 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { id: "dispatch", labelKey: "NAV.DISPATCH", href: "/dispatch", group: "bar", unitScopedPermission: "dispatch.view", isAvailable: true },
   { id: "jobs", labelKey: "NAV.JOBS", href: "/jobs", group: "bar", unitScopedPermission: "jobs.view", isAvailable: true },
   // Sections of the identity that have no screen yet (PLAN-ui step 2): rules settled, links hidden until they exist.
-  { id: "leads", labelKey: "NAV.LEADS", href: "/leads", group: "bar", unitScopedPermission: "leads.view", isAvailable: false },
-  { id: "customers", labelKey: "NAV.CUSTOMERS", href: "/customers", group: "bar", unitScopedPermission: "customers.view", isAvailable: false },
+  // UI wave 2a: the Lead Operations workspace (§5.6): leads, with recovery and follow-ups as pages of the same section.
+  { id: "leads", labelKey: "NAV.LEADS", href: "/leads", group: "bar", unitScopedPermission: "leads.view", isAvailable: true },
+  { id: "recovery", labelKey: "NAV.RECOVERY", href: "/recovery", group: "bar", parent: "leads", unitScopedPermission: "recovery.view", isAvailable: true },
+  { id: "follow-ups", labelKey: "NAV.FOLLOW_UPS", href: "/follow-ups", group: "bar", parent: "leads", unitScopedPermission: "follow_ups.view", isAvailable: true },
+  { id: "customers", labelKey: "NAV.CUSTOMERS", href: "/customers", group: "bar", unitScopedPermission: "customers.view", isAvailable: true },
   { id: "finance", labelKey: "NAV.FINANCE", href: "/finance", group: "bar", unitScopedPermission: "finance_payments.view", isAvailable: false },
   // Team = the employee directory (an administration screen with a scope-aware rule: a Technician's own record is not a team).
   { id: "employees", labelKey: "NAV.TEAM", href: "/admin/employees", group: "bar", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
@@ -121,4 +130,21 @@ export async function getNavigation(
   const candidates = items.filter((item) => item.isAvailable);
   const allowed = await Promise.all(candidates.map((item) => isVisible(actor, item)));
   return candidates.filter((_, index) => allowed[index]);
+}
+
+/**
+ * The bar as people see it (UI wave 2a): a child item (`parent`) folds into its visible parent, which then stands for the
+ * whole section (`sectionHrefs` marks it current on every page of the section). A child whose parent is not visible keeps
+ * its own place. Pure: works on the already-filtered `getNavigation` result.
+ */
+export function foldSections(visible: readonly NavigationItem[]): Array<NavigationItem & { sectionHrefs: string[] }> {
+  const shownIds = new Set(visible.map((item) => item.id));
+  return visible
+    .filter((item) => !item.parent || !shownIds.has(item.parent))
+    .map((item) => ({ ...item, sectionHrefs: [item.href, ...visible.filter((child) => child.parent === item.id).map((child) => child.href)] }));
+}
+
+/** The visible pages of one bar section, parent first (the switcher at the top of Leads, Recovery and Follow-ups). */
+export function sectionPages(visible: readonly NavigationItem[], sectionId: string): NavigationItem[] {
+  return visible.filter((item) => item.id === sectionId || item.parent === sectionId);
 }

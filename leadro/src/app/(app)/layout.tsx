@@ -8,7 +8,7 @@ import { AppNavigation, MobileNavigation, type AppNavigationLink } from "./_comp
 import { GlobalSearch } from "./_components/GlobalSearch";
 import { NotificationBell } from "./_components/NotificationBell";
 import { UserMenu } from "./_components/UserMenu";
-import { getNavigation } from "./navigation";
+import { foldSections, getNavigation } from "./navigation";
 
 /**
  * Authenticated workspace shell: the deep-teal top bar (wordmark, sections, search pill, notifications, language, account)
@@ -23,7 +23,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   const [identity, navigation] = await Promise.all([loadAccountSummary(actor), getNavigation(actor)]);
   const linksOf = (group: "bar" | "settings"): AppNavigationLink[] =>
-    navigation.filter((item) => item.group === group).map((item) => ({ id: item.id, label: t(item.labelKey), href: item.href }));
+    foldSections(navigation.filter((item) => item.group === group)).map((item) => ({
+      id: item.id,
+      label: t(item.labelKey),
+      href: item.href,
+      sectionHrefs: item.sectionHrefs,
+      children: navigation.filter((child) => child.parent === item.id).map((child) => ({ id: child.id, label: t(child.labelKey), href: child.href })),
+    }));
   const nav = { label: t("SHELL.MAIN_NAVIGATION"), bar: linksOf("bar"), settings: linksOf("settings"), settingsLabel: t("NAV.SETTINGS") };
   const canSearchJobs = navigation.some((item) => item.id === "jobs");
 
