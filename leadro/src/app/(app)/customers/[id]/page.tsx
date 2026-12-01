@@ -116,7 +116,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                       ) : (
                         <span dir="auto" className="font-medium text-ink">{job.title ?? t("JOBS.UNTITLED")}</span>
                       )}
-                      <span className="ms-2 text-xs text-ink-muted" dir="ltr">#{job.number}</span>
+                      <span className="ms-2 text-xs text-ink-muted"><bdi>#{job.number}</bdi></span>
                     </span>
                     <JobStatusBadge status={job.status} t={t} />
                   </li>

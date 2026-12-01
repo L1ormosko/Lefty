@@ -91,7 +91,8 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
       {detail ? (
         <RouteDrawer
-          title={`#${detail.lead.number ?? "—"} · ${leadName(detail.lead)}`}
+          // The name is isolated (FSI … PDI) so "Isabel T." keeps its period on the right side in a Hebrew title.
+          title={`#${detail.lead.number ?? "—"} · \u2068${leadName(detail.lead)}\u2069`}
           subtitle={<LeadStatusPill status={detail.lead.status} t={t} />}
           closeLabel={t("COMMON.CLOSE")}
           closeHref={listHref}
