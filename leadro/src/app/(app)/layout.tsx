@@ -48,9 +48,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         end={
           <>
             {canSearchJobs ? (
-              <div className="hidden w-56 xl:block 2xl:w-64">
-                <GlobalSearch t={t} tone="onDark" />
-              </div>
+              <>
+                {/* The bar holds more sections since wave 2b: the full search pill only where it fits, a search button
+                    (to the jobs list's search) in between; below lg the menu carries the search field. */}
+                <div className="hidden w-64 2xl:block">
+                  <GlobalSearch t={t} tone="onDark" />
+                </div>
+                <Link href="/jobs" aria-label={t("SHELL.SEARCH_LABEL")} className={cx("hidden h-10 w-10 items-center justify-center rounded-full text-deep-muted hover:bg-white/10 hover:text-white focus-visible:ring-offset-deep lg:inline-flex 2xl:hidden", focusRing)}>
+                  <SearchIcon />
+                </Link>
+              </>
             ) : null}
             <div className="hidden sm:block">
               <LocaleSwitcherForPage tone="onDark" />

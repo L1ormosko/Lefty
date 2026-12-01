@@ -26,7 +26,7 @@ test("Finance asks for a credit on a job and a SECOND finance person approves it
   await form.getByLabel(text("en-US", "FINANCE_UI.DIRECTION")).selectOption("CREDIT");
   await form.getByLabel(text("en-US", "FINANCE_UI.AMOUNT")).fill("25.00");
   await form.getByLabel(text("en-US", "FINANCE_UI.REASON_CODE")).selectOption("goodwill_credit");
-  await form.getByLabel(text("en-US", "FINANCE_UI.REASON"), { exact: true }).fill("Technician arrived late");
+  await form.getByLabel(text("en-US", "FINANCE_UI.REASON")).fill("Technician arrived late");
   await form.getByRole("button", { name: text("en-US", "FINANCE_UI.SEND_REQUEST") }).click();
   await expect(requester.getByRole("status").filter({ hasText: text("en-US", "FINANCE_UI.ADJUSTMENT_WAITING") })).toBeVisible();
 
@@ -61,7 +61,7 @@ test("HR assigns a course from the catalog on an employee's Training tab", async
   await dialog.getByLabel(text("en-US", "PEOPLE.COURSE")).selectOption({ label: w.courseName });
   await dialog.getByRole("button", { name: text("en-US", "COMMON.ASSIGN") }).click();
   await expect(page.getByRole("status").filter({ hasText: text("en-US", "PEOPLE.TRAINING_ASSIGNED") })).toBeVisible();
-  await expect(page.getByRole("row").filter({ hasText: w.courseName }).getByText(text("en-US", "TRAINING.ASSIGNMENT_STATUS.ASSIGNED"))).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: w.courseName }).getByText(text("en-US", "TRAINING.ASSIGNMENT_STATUS.ASSIGNED"), { exact: true })).toBeVisible();
   await page.context().close();
 });
 
@@ -74,7 +74,7 @@ test("the Owner opens a dashboard and exports a report as CSV", async ({ browser
   await expect(page.getByText(text("en-US", "KPI.AWAITING_COMPENSATION_POLICY")).first()).toBeVisible();
 
   await page.getByRole("link", { name: text("en-US", "REPORTS.BUILDER") }).click();
-  await page.getByRole("link", { name: text("en-US", "REPORT.DATASET.JOBS"), exact: true }).click();
+  await page.getByRole("navigation", { name: text("en-US", "REPORTS.STEP_DATASET") }).getByRole("link", { name: text("en-US", "REPORT.DATASET.JOBS"), exact: true }).click();
   await page.getByRole("button", { name: text("en-US", "REPORTS.SHOW_RESULTS") }).click();
   await expect(page.getByRole("cell", { name: "E2E adjustment job" })).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: text("en-US", "REPORTS.EXPORT_CSV") }).click()]);
