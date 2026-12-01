@@ -62,6 +62,8 @@ export interface LeadDetail {
   interactions: LeadInteraction[];
   history: LeadStatusEntry[];
   duplicates: LeadDuplicate[];
+  /** The viewer's own employee record (offered as "Me"), when they have one. */
+  viewerEmployeeId: string | null;
   /** Employees the viewer can hand the lead to (names they may see, plus themselves). */
   assignees: Array<{ id: string; name: string }>;
   /** An open contact attempt by someone other than the viewer: the §25.1 confirmation is needed to reassign. */
@@ -206,6 +208,7 @@ export async function loadLeadDetail(actor: Actor, leadId: string): Promise<Lead
     })),
     duplicates,
     assignees,
+    viewerEmployeeId: actor.employeeId,
     othersOpenAttempt: interactionRows.some((entry) => entry.open && !entry.byViewer),
     mayEdit: edit.allowed && open,
     mayAssign: assign.allowed && open,
