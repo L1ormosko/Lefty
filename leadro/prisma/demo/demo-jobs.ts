@@ -6,7 +6,7 @@ import { withTenant } from "../../src/server/db";
 import { recordJobOutcome } from "../../src/server/job-outcomes";
 import { assignJob, createJob, rescheduleJob, transitionJob } from "../../src/server/jobs";
 import { startOfLocalDay, localIsoDate, addDays } from "../../src/lib/zoned-time";
-import { DEMO_CUSTOMER_NAMES, DEMO_JOB_TITLES, DEMO_STATES, JOB_TYPE_PRICE, TRADE_JOB_TYPES, type DemoBranch } from "./demo-spec";
+import { DEMO_CUSTOMER_NAMES, DEMO_TECHNICIANS, DEMO_JOB_TITLES, DEMO_STATES, JOB_TYPE_PRICE, TRADE_JOB_TYPES, type DemoBranch } from "./demo-spec";
 import type { DemoTechnicianRecord, DemoWorld } from "./demo-world";
 
 /**
@@ -37,6 +37,8 @@ export interface PlannedJob {
   end: Date;
   state: PlannedState;
   priority: "NORMAL" | "HIGH" | "URGENT";
+  /** Minutes after the slot start the technician arrives (default 5; past the 2-hour window = a late arrival). */
+  arriveAfterMinutes?: number;
 }
 
 export interface CreatedJob extends PlannedJob {
@@ -108,6 +110,9 @@ function stateFor(start: Date, end: Date, now: Date, finishedAs: "SOLD" | "NOT_S
   return "SCHEDULED";
 }
 
+/** A technician's stable seat in the demo spec (drives the fixed history pattern). */
+const DEMO_TECHNICIAN_INDEX = (login: string): number => Math.max(0, DEMO_TECHNICIANS.findIndex((tech) => tech.login === login));
+
 /** The schedule: per technician 2-3 jobs today, one on each of the last days, a few later this week; plus unassigned work. */
 export function planDemoJobs(world: DemoWorld, now: Date = new Date()): PlannedJob[] {
   const random = seeded(11);
@@ -138,6 +143,18 @@ export function planDemoJobs(world: DemoWorld, now: Date = new Date()): PlannedJ
         const start = at(addDays(today, dayOffset), 10 + techIndex, branch.timeZone);
         plan.push({ branch, technician, ...pickType(technician, techIndex - dayOffset), start, end: new Date(start.getTime() + 2 * HOUR_MS), state: dayOffset === -2 && techIndex === 0 ? "NOT_SOLD" : "SOLD", priority: "NORMAL" });
       }
+      // UI wave 2b: the rest of the week's finished work (field events older than a week are refused, so the history stops at
+      // six days), so finance, dashboards and published metrics have something to show. Some visits did not sell and some
+      // arrivals were late (after the window), in a fixed pattern per technician.
+      const seat = DEMO_TECHNICIAN_INDEX(technician.login);
+      for (let day = 3; day <= 6; day += 1) {
+        for (const slot of [0, 1]) {
+          const start = at(addDays(today, -day), slot === 0 ? 8 : 14, branch.timeZone);
+          const notSold = (day * 7 + seat * 3 + slot) % 4 === 0;
+          const late = (day * 5 + seat * 2 + slot * 3) % (3 + (seat % 4)) === 0;
+          plan.push({ branch, technician, ...pickType(technician, seat + day + slot), start, end: new Date(start.getTime() + 2 * HOUR_MS), state: notSold ? "NOT_SOLD" : "SOLD", priority: "NORMAL", arriveAfterMinutes: late ? 140 : 5 + ((day + seat) % 3) * 10 });
+        }
+      }
       if (techIndex % 2 === 1) continue;
       const later = at(addDays(today, 1 + techIndex), 9 + techIndex * 2, branch.timeZone);
       plan.push({ branch, technician, ...pickType(technician, techIndex + 5), start: later, end: new Date(later.getTime() + 2 * HOUR_MS), state: "SCHEDULED", priority: "NORMAL" });
@@ -165,7 +182,7 @@ async function workJob(job: CreatedJob, now: Date, lostReasonId: string): Promis
   const leftAt = cap(new Date(job.start.getTime() - 25 * 60_000));
   await transitionJob(tech.actor, ctx, job.id, { toStatus: "EN_ROUTE", clientEventId: randomUUID(), occurredAt: leftAt });
   if (job.state === "EN_ROUTE") return;
-  const arrivedAt = cap(new Date(job.start.getTime() + 5 * 60_000));
+  const arrivedAt = cap(new Date(job.start.getTime() + (job.arriveAfterMinutes ?? 5) * 60_000));
   await confirmArrival(tech.actor, ctx, job.id, {
     trigger: "TECHNICIAN",
     clientEventId: randomUUID(),
@@ -175,7 +192,8 @@ async function workJob(job: CreatedJob, now: Date, lostReasonId: string): Promis
   await startWork(tech.actor, ctx, job.id, { clientEventId: randomUUID(), occurredAt: cap(new Date(arrivedAt.getTime() + 5 * 60_000)) });
   if (job.state === "IN_PROGRESS") return;
   const price = BigInt(JOB_TYPE_PRICE[job.jobTypeCode] ?? 20_000);
-  const finishedAt = cap(new Date(job.end.getTime() - 15 * 60_000));
+  // A late arrival finishes later than planned (the work still takes its time).
+  const finishedAt = cap(new Date(Math.max(job.end.getTime() - 15 * 60_000, arrivedAt.getTime() + 50 * 60_000)));
   if (job.state === "SOLD") {
     await recordJobOutcome(tech.actor, ctx, job.id, {
       outcome: "SOLD",

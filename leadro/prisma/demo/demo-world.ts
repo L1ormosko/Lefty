@@ -30,6 +30,9 @@ export interface DemoWorld {
   manager: Actor;
   dispatcher: Actor;
   leadOps: Actor;
+  finance: Actor;
+  finance2: Actor;
+  hr: Actor;
   /** Branch key -> org unit id. */
   branchUnits: Map<string, string>;
   technicians: DemoTechnicianRecord[];
@@ -107,7 +110,9 @@ async function equipTechnician(tx: TenantTx, tenantId: string, employeeId: strin
     const skill = await tx.skill.findFirstOrThrow({ where: { code }, select: { id: true } });
     await tx.employeeQualification.create({ data: { tenantId, employeeId, kind: "SKILL", skillId: skill.id, level, ...verified } });
   }
-  for (const code of plan.certifications) {
+  for (const [certIndex, code] of plan.certifications.entries()) {
+    // UI wave 2b: a few credentials come up for renewal within the warning window (still valid today), so expiry shows.
+    const renewSoon = certIndex === 0 && employeeId.charCodeAt(employeeId.length - 1) % 3 === 0;
     const certification = await tx.certification.findFirstOrThrow({ where: { code }, select: { id: true, type: true, issuingAuthority: true } });
     await tx.employeeQualification.create({
       data: {
@@ -118,7 +123,7 @@ async function equipTechnician(tx: TenantTx, tenantId: string, employeeId: strin
         number: certification.type === "LICENSE" ? `DEMO-${code.toUpperCase()}-${employeeId.slice(-4)}` : undefined,
         issuingAuthority: certification.issuingAuthority,
         issuedAt: new Date(new Date(Date.now() - 200 * DAY_MS).toISOString().slice(0, 10)),
-        expiresAt: new Date(new Date(Date.now() + 300 * DAY_MS).toISOString().slice(0, 10)),
+        expiresAt: new Date(new Date(Date.now() + (renewSoon ? 21 : 300) * DAY_MS).toISOString().slice(0, 10)),
         ...verified,
       },
     });
@@ -197,6 +202,9 @@ export async function createDemoWorld(passwordHash: string): Promise<DemoWorld |
     manager: officeActor("manager"),
     dispatcher: officeActor("dispatcher"),
     leadOps: officeActor("lead-ops"),
+    finance: officeActor("finance"),
+    finance2: officeActor("finance2"),
+    hr: officeActor("hr"),
     branchUnits: structure.branchUnits,
     technicians: structure.technicians.map((tech) => ({ login: tech.login, name: tech.name, branchKey: tech.branchKey, trade: tech.trade, actor: toActor(tenantId, tech.userId, tech.employeeId) })),
   };

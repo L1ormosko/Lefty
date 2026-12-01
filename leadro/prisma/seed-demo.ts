@@ -6,6 +6,7 @@ import { DEMO_OFFICE, DEMO_SLUG, DEMO_TECHNICIANS } from "./demo/demo-spec";
 import { createDemoCustomers, createDemoJobs, planDemoJobs } from "./demo/demo-jobs";
 import { activateDemoRecoveryRule, backdateFinishedJobs, prepareDemoDispatch, createDemoLeads, recordDemoPayments, requestDemoAdjustment, startDemoShifts } from "./demo/demo-extras";
 import { createDemoWorld } from "./demo/demo-world";
+import { seedDemoDevelopment, seedDemoFinance, seedDemoMetrics, seedDemoTeam } from "./demo/demo-people";
 
 /**
  * `npm run seed:demo` — DEMO DATA ONLY (UI pilot). Creates one fictional company, "Brightline Home Services (Demo)",
@@ -45,6 +46,11 @@ async function main(): Promise<void> {
   const leads = await createDemoLeads(world);
   await prepareDemoDispatch(world, jobs);
   await backdateFinishedJobs(world, jobs, now);
+  // UI wave 2b: finance desk, HR training, published metrics and development (after the backdating: metrics read the stamps).
+  await seedDemoFinance(world, jobs);
+  await seedDemoTeam(world);
+  await seedDemoMetrics(world);
+  await seedDemoDevelopment(world);
 
   const counts = jobs.reduce<Record<string, number>>((acc, job) => ({ ...acc, [job.state]: (acc[job.state] ?? 0) + 1 }), {});
   console.log(`demo company "${DEMO_SLUG}" created (DEMO DATA, fictional):`);

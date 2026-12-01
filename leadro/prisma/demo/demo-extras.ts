@@ -4,7 +4,7 @@ import { withTenant } from "../../src/server/db";
 import { generateRecommendation, updateDispatchSettings } from "../../src/server/dispatch";
 import { requestAdjustment } from "../../src/server/finance-adjustments";
 import { createLead } from "../../src/server/leads";
-import { recordManualPayment } from "../../src/server/payments";
+import { confirmOutcomeCharge, confirmOutcomeCollection } from "../../src/server/payments";
 import { activateRule, createRule } from "../../src/server/recovery";
 import { startShift } from "../../src/server/shifts";
 import { DEMO_STATES } from "./demo-spec";
@@ -55,19 +55,20 @@ export async function startDemoShifts(world: DemoWorld, jobs: CreatedJob[], now:
   return started;
 }
 
-/** Card payments for most finished, sold jobs (recorded by the owner, as the office would). */
+/**
+ * Revenue of finished, sold jobs as the office books it: the charge the technician reported is confirmed (posted) and the
+ * card payment recorded against the outcome. A few charges still wait for finance's confirmation and some jobs stay unpaid
+ * (outstanding amounts are part of a real day), so reconciliation has honest exceptions.
+ */
 export async function recordDemoPayments(world: DemoWorld, jobs: CreatedJob[]): Promise<number> {
   let count = 0;
   for (const [index, job] of jobs.filter((candidate) => candidate.state === "SOLD").entries()) {
-    if (index % 4 === 3) continue; // some stay unpaid: outstanding amounts are part of a real day
-    const amount = await withTenant(world.tenantId, (tx) => tx.jobOutcome.findFirst({ where: { jobId: job.id }, select: { collectedAmountMinor: true, occurredAt: true } }));
-    if (!amount?.collectedAmountMinor) continue;
-    await recordManualPayment(
-      world.owner,
-      ctxOf(world.owner),
-      { jobId: job.id, method: "CARD", amountMinor: amount.collectedAmountMinor, reference: `DEMO-CARD-${1000 + index}`, status: "RECEIVED", receivedAt: amount.occurredAt },
-      randomUUID(),
-    );
+    const outcome = await withTenant(world.tenantId, (tx) => tx.jobOutcome.findFirst({ where: { jobId: job.id }, select: { id: true, chargedAmountMinor: true, collectedAmountMinor: true, occurredAt: true } }));
+    if (!outcome?.chargedAmountMinor) continue;
+    if (index % 9 === 8) continue; // waits for finance to confirm the charge
+    await confirmOutcomeCharge(world.owner, ctxOf(world.owner), outcome.id, { expectedAmountMinor: outcome.chargedAmountMinor });
+    if (index % 4 === 3 || !outcome.collectedAmountMinor) continue; // unpaid
+    await confirmOutcomeCollection(world.owner, ctxOf(world.owner), outcome.id, { expectedAmountMinor: outcome.collectedAmountMinor, method: "CARD", reference: `DEMO-CARD-${1000 + index}` });
     count += 1;
   }
   return count;

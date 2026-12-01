@@ -66,6 +66,10 @@ export const DEMO_OFFICE: DemoOfficePerson[] = [
   { login: "manager", templateKey: "REGIONAL_MANAGER", firstName: "Rachel", lastName: "Morgan", jobTitle: "Operations Manager", scope: "ROOT" },
   { login: "dispatcher", templateKey: "DISPATCHER", firstName: "Marcus", lastName: "Webb", jobTitle: "Dispatcher", scope: "ROOT" },
   { login: "lead-ops", templateKey: "LEAD_OPERATIONS_MANAGER", firstName: "Priya", lastName: "Shah", jobTitle: "Customer Recovery Lead", scope: "ROOT" },
+  // UI wave 2b: the finance desk (two people, so one can approve what the other asked for) and HR.
+  { login: "finance", templateKey: "FINANCE_DIRECTOR", firstName: "Nora", lastName: "Lindqvist", jobTitle: "Finance Director", scope: "TENANT" },
+  { login: "finance2", templateKey: "FINANCE_DIRECTOR", firstName: "Samuel", lastName: "Okoye", jobTitle: "Finance Controller", scope: "TENANT" },
+  { login: "hr", templateKey: "HR_MANAGER", firstName: "Leah", lastName: "Goldberg", jobTitle: "HR Manager", scope: "TENANT" },
 ];
 
 /** Skill sets technicians are built from (codes from prisma/seed/operations-specs.ts). */
