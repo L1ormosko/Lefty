@@ -1,4 +1,4 @@
-import { Avatar, ChevronDownIcon, LogOutIcon, Menu, MenuItem, ShieldIcon, UserProfileCard, UsersIcon, buttonClass, cx } from "@/components/ui";
+import { Avatar, ChevronDownIcon, LogOutIcon, Menu, MenuItem, ShieldIcon, UserIcon, UserProfileCard, UsersIcon, buttonClass, cx } from "@/components/ui";
 import type { TranslateFn } from "@/lib/i18n";
 import type { OwnAccountSummary } from "@/server/users";
 import { logoutAction } from "../../_actions/session";
@@ -25,6 +25,9 @@ export function UserMenu({ identity, t }: { identity: OwnAccountSummary; t: Tran
       <UserProfileCard name={identity.displayName} email={identity.email} subtitle={identity.tenantName} />
       <div className="my-1 border-t border-line" />
       <nav aria-label={t("SHELL.USER_MENU")}>
+        <MenuItem href="/me" icon={<UserIcon />}>
+          {t("ME.TITLE")}
+        </MenuItem>
         <MenuItem href="/account/sessions" icon={<UsersIcon />}>
           {t("ACCOUNT.SESSIONS_TITLE")}
         </MenuItem>

@@ -62,7 +62,7 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { id: "customers", labelKey: "NAV.CUSTOMERS", href: "/customers", group: "bar", unitScopedPermission: "customers.view", isAvailable: false },
   { id: "finance", labelKey: "NAV.FINANCE", href: "/finance", group: "bar", unitScopedPermission: "finance_payments.view", isAvailable: true },
   // Team = the employee directory (an administration screen with a scope-aware rule: a Technician's own record is not a team).
-  { id: "employees", labelKey: "NAV.TEAM", href: "/admin/employees", group: "bar", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
+  { id: "employees", labelKey: "NAV.TEAM", href: "/team", group: "bar", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
   // UI wave 2b: dashboards and the report builder (spec Part 13).
   { id: "reports", labelKey: "NAV.REPORTS", href: "/reports", group: "bar", anyPermission: REPORTS_PERMISSIONS, isAvailable: true },
   { id: "my-day", labelKey: "NAV.MY_DAY", href: "/tech", group: "bar", fieldWorker: true, isAvailable: true },
