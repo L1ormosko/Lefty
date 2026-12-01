@@ -37,6 +37,8 @@ export interface NavigationItem {
    * LEGAL_ENTITY, ORG_UNIT). A Technician holds `jobs.view` over ASSIGNED jobs only; their screen is the field app.
    */
   unitScopedPermission?: string;
+  /** Visible with ANY of these catalog permissions (Reports: the report builder or one of the dashboard families). */
+  anyPermission?: readonly string[];
   /** Field app: visible to people with an employee record who may record their own shift. */
   fieldWorker?: boolean;
   /**
@@ -47,6 +49,9 @@ export interface NavigationItem {
   isAvailable: boolean;
 }
 
+/** The report builder, or any dashboard family (spec 13.1-13.3): what opens /reports. */
+const REPORTS_PERMISSIONS = ["reports.view", "analytics_executive.view", "analytics_operational.view", "analytics_financial.view", "analytics_lead.view"] as const;
+
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { id: "overview", labelKey: "NAV.TODAY", href: "/", group: "bar", isAvailable: true },
   // UI pilot (docs/PLAN-ui.md step 1): the office workspace and the technician's field app.
@@ -55,9 +60,11 @@ export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   // Sections of the identity that have no screen yet (PLAN-ui step 2): rules settled, links hidden until they exist.
   { id: "leads", labelKey: "NAV.LEADS", href: "/leads", group: "bar", unitScopedPermission: "leads.view", isAvailable: false },
   { id: "customers", labelKey: "NAV.CUSTOMERS", href: "/customers", group: "bar", unitScopedPermission: "customers.view", isAvailable: false },
-  { id: "finance", labelKey: "NAV.FINANCE", href: "/finance", group: "bar", unitScopedPermission: "finance_payments.view", isAvailable: false },
+  { id: "finance", labelKey: "NAV.FINANCE", href: "/finance", group: "bar", unitScopedPermission: "finance_payments.view", isAvailable: true },
   // Team = the employee directory (an administration screen with a scope-aware rule: a Technician's own record is not a team).
   { id: "employees", labelKey: "NAV.TEAM", href: "/admin/employees", group: "bar", adminModule: { module: "employees", adminPermission: "employees.edit" }, isAvailable: true },
+  // UI wave 2b: dashboards and the report builder (spec Part 13).
+  { id: "reports", labelKey: "NAV.REPORTS", href: "/reports", group: "bar", anyPermission: REPORTS_PERMISSIONS, isAvailable: true },
   { id: "my-day", labelKey: "NAV.MY_DAY", href: "/tech", group: "bar", fieldWorker: true, isAvailable: true },
   // Company set-up (Task 8), behind the gear menu. Their visibility is scope-aware (see `canSeeAdminModule`): a
   // Technician holds employees.view / localization.view over their OWN record only, which must not
@@ -103,6 +110,7 @@ async function isVisible(actor: Actor, item: NavigationItem): Promise<boolean> {
   if (item.adminModule) return canSeeAdminModule(actor, item.adminModule.module, item.adminModule.adminPermission, item.adminModule.tenantLevel);
   if (item.unitScopedPermission) return holdsUnitScope(actor, item.unitScopedPermission);
   if (item.fieldWorker) return isFieldWorker(actor);
+  if (item.anyPermission) return (await Promise.all(item.anyPermission.map((permission) => can(actor, permission)))).some((decision) => decision.allowed);
   return !item.permission || (await can(actor, item.permission)).allowed;
 }
 

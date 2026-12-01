@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { getDashboard, type DashboardQuery, type DashboardView } from "@/server/analytics";
 import type { Actor } from "@/server/core";
 import { listLeadSources } from "@/server/leads";
@@ -9,8 +10,9 @@ import { loadActiveUnits } from "../admin/_lib/options";
  * viewer's scope are the service's; nothing is recomputed here.
  */
 export async function loadDashboardPair(actor: Actor, id: string, query: Omit<DashboardQuery, "period">): Promise<{ total: DashboardView; series: DashboardView }> {
-  const total = await getDashboard(actor, id, { ...query, period: "TOTAL" }, { sourceApp: "WEB" });
-  const series = await getDashboard(actor, id, query, { sourceApp: "WEB" });
+  const ctx = { correlationId: randomUUID(), sourceApp: "WEB" as const };
+  const total = await getDashboard(actor, id, { ...query, period: "TOTAL" }, ctx);
+  const series = await getDashboard(actor, id, query, ctx);
   return { total, series };
 }
 
