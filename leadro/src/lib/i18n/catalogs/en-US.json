@@ -1971,7 +1971,7 @@
     "FINANCE_UI.JOB_NUMBER": "Job number",
     "FINANCE_UI.JOB_NUMBER_HINT": "The number shown on the job, for example 41.",
     "FINANCE_UI.JOB_NOT_VISIBLE": "Job details not visible to you",
-    "FINANCE_UI.SOMEONE": "Someone",
+    "FINANCE_UI.SOMEONE": "A colleague",
     "FINANCE_UI.ME": "Me",
     "FINANCE_UI.NOBODY_YET": "Nobody yet",
     "FINANCE_UI.RECORD_HINT": "Cash, check, card terminal or bank transfer received for a job. Received payments are posted to the ledger at once.",
@@ -2041,6 +2041,8 @@
     "FINANCE_UI.TAKE_FLAG_HINT": "It is assigned to you; others see who is on it.",
     "FINANCE_UI.RESOLVE_FLAG": "Resolve this flag",
     "FINANCE_UI.ERROR_JOB_NUMBER": "No job with this number in your area.",
-    "FINANCE_UI.ERROR_AMOUNT": "Enter an amount such as 25.00."
+    "FINANCE_UI.ERROR_AMOUNT": "Enter an amount such as 25.00.",
+    "KPI.SAMPLE_ONE": "1 record counted",
+    "KPI.SAMPLE_OTHER": "{count} records counted"
   }
 }

@@ -1,7 +1,7 @@
 import { BarList, Card, Figure, FigurePanel, Pill, Sparkline } from "@/components/ui";
 import type { MessageKey, TranslateFn } from "@/lib/i18n";
 import type { DashboardView, VisibleDashboardKpi } from "@/server/analytics";
-import { formatCount } from "../../../_lib/format";
+import { formatCount, pluralForm } from "../../../_lib/format";
 import { comparisonGroups, kpiFigure, kpiLabel, visibleByKey, type KpiFigure } from "../../_lib/kpi-display";
 
 export interface DashboardPanelsProps {
@@ -30,7 +30,7 @@ function FigureCell({ figure, t, locale }: { figure: KpiFigure; t: TranslateFn; 
   const note =
     figure.state === "value"
       ? figure.sampleCount !== null && figure.unit !== "COUNT"
-        ? t("KPI.SAMPLE", { count: formatCount(figure.sampleCount, locale) })
+        ? t(`KPI.SAMPLE_${pluralForm(figure.sampleCount, locale)}`, { count: formatCount(figure.sampleCount, locale) })
         : figure.suppressed
           ? t("KPI.SUPPRESSED_NOTE")
           : null

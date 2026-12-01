@@ -9,7 +9,7 @@ import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
 import { CursorPager } from "../../admin/_components/CursorPager";
 import { recordPaymentAction, requestRefundAction } from "../actions";
-import { loadJobLabels } from "../_lib/finance-data";
+import { anyJobVisible, loadJobLabels } from "../_lib/finance-data";
 import { JobLabel, RequestKey, StatusPill } from "./FinanceBits";
 
 const STATUSES = ["RECEIVED", "PENDING", "FAILED", "VOIDED"] as const;
@@ -83,7 +83,7 @@ export async function PaymentsTab({ actor, t, locale, timeZone, status, cursor }
         isHot={(payment) => payment.status === "FAILED"}
         columns={[
           { key: "when", header: t("FINANCE_UI.COL_WHEN"), cell: (payment) => <span className="whitespace-nowrap text-ink">{formatDateTimeShort(payment.receivedAt ?? payment.createdAt, locale, timeZone)}</span> },
-          { key: "job", header: t("FINANCE_UI.COL_JOB"), cell: (payment) => <JobLabel label={labels.get(payment.jobId)} t={t} /> },
+          { key: "job", hidden: !anyJobVisible(labels), header: t("FINANCE_UI.COL_JOB"), cell: (payment) => <JobLabel label={labels.get(payment.jobId)} t={t} /> },
           {
             key: "method",
             header: t("FINANCE_UI.METHOD"),

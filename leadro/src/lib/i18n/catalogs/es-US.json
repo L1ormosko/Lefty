@@ -1971,7 +1971,7 @@
     "FINANCE_UI.JOB_NUMBER": "Número de trabajo",
     "FINANCE_UI.JOB_NUMBER_HINT": "El número que aparece en el trabajo, por ejemplo 41.",
     "FINANCE_UI.JOB_NOT_VISIBLE": "Detalles del trabajo no visibles",
-    "FINANCE_UI.SOMEONE": "Alguien",
+    "FINANCE_UI.SOMEONE": "Un colega",
     "FINANCE_UI.ME": "Yo",
     "FINANCE_UI.NOBODY_YET": "Nadie aún",
     "FINANCE_UI.RECORD_HINT": "Efectivo, cheque, terminal de tarjeta o transferencia recibida por un trabajo. Los pagos recibidos se registran en el libro de inmediato.",
@@ -2041,6 +2041,8 @@
     "FINANCE_UI.TAKE_FLAG_HINT": "Se le asigna a usted; los demás ven quién la atiende.",
     "FINANCE_UI.RESOLVE_FLAG": "Resolver esta alerta",
     "FINANCE_UI.ERROR_JOB_NUMBER": "No hay un trabajo con este número en su área.",
-    "FINANCE_UI.ERROR_AMOUNT": "Introduzca un importe como 25.00."
+    "FINANCE_UI.ERROR_AMOUNT": "Introduzca un importe como 25.00.",
+    "KPI.SAMPLE_ONE": "1 registro contado",
+    "KPI.SAMPLE_OTHER": "{count} registros contados"
   }
 }

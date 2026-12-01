@@ -10,6 +10,8 @@ export interface ListColumn<Row> {
   /** Numbers line up at the end of the cell. */
   numeric?: boolean;
   className?: string;
+  /** Leaves the column out (e.g. nothing in it is visible to the viewer). */
+  hidden?: boolean;
 }
 
 export interface ListTableProps<Row> {
@@ -28,7 +30,8 @@ export interface ListTableProps<Row> {
  * The workspace list in the pilot's look (the jobs list): a white panel, quiet small headers, hairline rows that tint on
  * hover, tabular numbers. Server-rendered; cells are plain content, so the table stays a table for screen readers.
  */
-export function ListTable<Row>({ caption, columns, rows, rowKey, emptyTitle, emptyDescription, emptyAction, isHot }: ListTableProps<Row>) {
+export function ListTable<Row>({ caption, columns: allColumns, rows, rowKey, emptyTitle, emptyDescription, emptyAction, isHot }: ListTableProps<Row>) {
+  const columns = allColumns.filter((column) => !column.hidden);
   if (rows.length === 0) {
     return (
       <div className="rounded-panel border border-line bg-surface">

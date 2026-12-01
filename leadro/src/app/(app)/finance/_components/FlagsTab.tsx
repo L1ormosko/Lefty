@@ -10,7 +10,7 @@ import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
 import { CursorPager } from "../../admin/_components/CursorPager";
 import { assignFlagAction, resolveFlagAction } from "../actions";
-import { loadJobLabels } from "../_lib/finance-data";
+import { anyJobVisible, loadJobLabels } from "../_lib/finance-data";
 import { JobLabel, StatusPill, personName } from "./FinanceBits";
 
 /** `job.reopened_after_posting` -> `FINANCE.REVIEW_FLAG.REASON.JOB.REOPENED_AFTER_POSTING`. */
@@ -65,7 +65,7 @@ export async function FlagsTab({ actor, t, locale, timeZone, cursor, state }: { 
               );
             },
           },
-          { key: "job", header: t("FINANCE_UI.COL_JOB"), cell: (flag) => (flag.jobId ? <JobLabel label={labels.get(flag.jobId)} t={t} /> : <span className="text-ink-muted">—</span>) },
+          { key: "job", hidden: !anyJobVisible(labels), header: t("FINANCE_UI.COL_JOB"), cell: (flag) => (flag.jobId ? <JobLabel label={labels.get(flag.jobId)} t={t} /> : <span className="text-ink-muted">—</span>) },
           {
             key: "raised",
             header: t("FINANCE_UI.COL_RAISED"),

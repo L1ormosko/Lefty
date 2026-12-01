@@ -1971,7 +1971,7 @@
     "FINANCE_UI.JOB_NUMBER": "מספר עבודה",
     "FINANCE_UI.JOB_NUMBER_HINT": "המספר שמופיע על העבודה, למשל 41.",
     "FINANCE_UI.JOB_NOT_VISIBLE": "פרטי העבודה אינם גלויים לכם",
-    "FINANCE_UI.SOMEONE": "מישהו",
+    "FINANCE_UI.SOMEONE": "עמית לעבודה",
     "FINANCE_UI.ME": "אני",
     "FINANCE_UI.NOBODY_YET": "עדיין אף אחד",
     "FINANCE_UI.RECORD_HINT": "מזומן, צ׳ק, מסוף אשראי או העברה בנקאית שהתקבלו עבור עבודה. תשלום שהתקבל נרשם מיד בספר החשבונות.",
@@ -2041,6 +2041,8 @@
     "FINANCE_UI.TAKE_FLAG_HINT": "הדגל ישויך אליכם; אחרים יראו מי מטפל.",
     "FINANCE_UI.RESOLVE_FLAG": "סגירת הדגל",
     "FINANCE_UI.ERROR_JOB_NUMBER": "אין עבודה עם המספר הזה בתחום שלכם.",
-    "FINANCE_UI.ERROR_AMOUNT": "הזינו סכום, למשל 25.00."
+    "FINANCE_UI.ERROR_AMOUNT": "הזינו סכום, למשל 25.00.",
+    "KPI.SAMPLE_ONE": "נספרה רשומה אחת",
+    "KPI.SAMPLE_OTHER": "נספרו {count} רשומות"
   }
 }

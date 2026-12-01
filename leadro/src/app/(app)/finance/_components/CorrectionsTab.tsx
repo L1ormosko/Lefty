@@ -10,7 +10,7 @@ import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
 import { forbiddenAsNull } from "../../admin/_lib/options";
 import { requestAdjustmentAction } from "../actions";
-import { loadJobLabels } from "../_lib/finance-data";
+import { anyJobVisible, loadJobLabels } from "../_lib/finance-data";
 import { JobLabel, RequestKey, StatusPill, personName } from "./FinanceBits";
 
 /** The "request adjustment" dialog: a credit or a debit on a job, with a reason code and the reason in words. */
@@ -70,7 +70,7 @@ export async function CorrectionsTab({ actor, t, locale, timeZone }: { actor: Ac
             emptyDescription={t("FINANCE_UI.ADJUSTMENTS_EMPTY_DESCRIPTION")}
             columns={[
               { key: "when", header: t("FINANCE_UI.COL_WHEN"), cell: (row) => <span className="whitespace-nowrap">{formatDateTimeShort(row.requestedAt, locale, timeZone)}</span> },
-              { key: "job", header: t("FINANCE_UI.COL_JOB"), cell: (row) => <JobLabel label={row.jobId ? labels.get(row.jobId) : null} t={t} /> },
+              { key: "job", hidden: !anyJobVisible(labels), header: t("FINANCE_UI.COL_JOB"), cell: (row) => <JobLabel label={row.jobId ? labels.get(row.jobId) : null} t={t} /> },
               {
                 key: "reason",
                 header: t("FINANCE_UI.REASON"),
@@ -103,7 +103,7 @@ export async function CorrectionsTab({ actor, t, locale, timeZone }: { actor: Ac
             emptyDescription={t("FINANCE_UI.REFUNDS_EMPTY_DESCRIPTION")}
             columns={[
               { key: "when", header: t("FINANCE_UI.COL_WHEN"), cell: (row) => <span className="whitespace-nowrap">{formatDateTimeShort(row.requestedAt, locale, timeZone)}</span> },
-              { key: "job", header: t("FINANCE_UI.COL_JOB"), cell: (row) => <JobLabel label={labels.get(row.jobId)} t={t} /> },
+              { key: "job", hidden: !anyJobVisible(labels), header: t("FINANCE_UI.COL_JOB"), cell: (row) => <JobLabel label={labels.get(row.jobId)} t={t} /> },
               { key: "reason", header: t("FINANCE_UI.REASON"), cell: (row) => <span dir="auto" className="block max-w-md text-ink">{row.reason}</span> },
               { key: "by", header: t("FINANCE_UI.COL_REQUESTED_BY"), cell: (row) => <bdi className="text-ink-muted">{personName(row.requestedById, people.byUser, t)}</bdi> },
               { key: "amount", header: t("FINANCE_UI.AMOUNT"), numeric: true, cell: (row) => formatMoney(row.amountMinor, row.currency, locale) },

@@ -10,7 +10,7 @@ import { ListTable } from "../../_components/ListTable";
 import { ActionDialog } from "../../admin/_components/ActionDialog";
 import { AdminField } from "../../admin/_components/AdminField";
 import { assignExceptionAction, resolveExceptionAction, startRunAction } from "../actions";
-import { loadJobLabels } from "../_lib/finance-data";
+import { anyJobVisible, loadJobLabels } from "../_lib/finance-data";
 import { JobLabel, StatusPill, personName } from "./FinanceBits";
 
 const dialog = (t: TranslateFn) => ({ cancelLabel: t("COMMON.CANCEL"), closeLabel: t("COMMON.CLOSE") });
@@ -76,7 +76,7 @@ export async function ReconciliationTab({ actor, t, locale, timeZone, state }: {
                 </span>
               ),
             },
-            { key: "job", header: t("FINANCE_UI.COL_JOB"), cell: (row) => (row.jobId ? <JobLabel label={labels.get(row.jobId)} t={t} /> : <span className="text-ink-muted">—</span>) },
+            { key: "job", hidden: !anyJobVisible(labels), header: t("FINANCE_UI.COL_JOB"), cell: (row) => (row.jobId ? <JobLabel label={labels.get(row.jobId)} t={t} /> : <span className="text-ink-muted">—</span>) },
             { key: "amounts", header: t("FINANCE_UI.AMOUNT"), numeric: true, cell: (row) => <ExceptionAmounts row={row} t={t} locale={locale} /> },
             {
               key: "who",

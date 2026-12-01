@@ -54,6 +54,9 @@ export async function loadJobLabels(actor: Actor, jobIds: ReadonlyArray<string |
   return labels;
 }
 
+/** True when the viewer can read at least one of the jobs on screen (else the Job column says nothing and is left out). */
+export const anyJobVisible = (labels: ReadonlyMap<string, string | null>): boolean => [...labels.values()].some((label) => label !== null);
+
 /** The job behind a number typed by a person ("41" or "#41"), through the jobs search the viewer can use. */
 export async function jobIdOfNumber(actor: Actor, text: string | undefined): Promise<string> {
   const number = text?.trim().replace(/^#/, "");

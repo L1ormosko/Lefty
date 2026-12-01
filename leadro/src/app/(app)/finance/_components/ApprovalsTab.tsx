@@ -38,7 +38,11 @@ function amountLine(row: RequestRow, t: TranslateFn, locale: string): string | n
   if (row.moneyRedacted || row.amountMinor === null || row.amountMinor === undefined || !row.currency) return null;
   const amount = BigInt(row.amountMinor);
   const absolute = formatMoney(amount < 0n ? -amount : amount, row.currency, locale);
-  if (row.subjectType === "ADJUSTMENT") return t(amount < 0n ? "FINANCE_UI.CREDIT_OF" : "FINANCE_UI.DEBIT_OF", { amount: absolute });
+  if (row.subjectType === "ADJUSTMENT") {
+    // The request carries the absolute amount; the direction is in its own snapshot (CREDIT = the customer owes less).
+    const credit = row.details?.direction === "CREDIT" || (row.details?.direction === undefined && amount < 0n);
+    return t(credit ? "FINANCE_UI.CREDIT_OF" : "FINANCE_UI.DEBIT_OF", { amount: absolute });
+  }
   return absolute;
 }
 
@@ -86,7 +90,7 @@ export async function ApprovalsTab({ actor, t, locale, timeZone }: { actor: Acto
                         <bdi>{personName(row.requestedById, people.byUser, t)}</bdi>
                         {" · "}
                         {formatRelativeTime(row.requestedAt, locale, timeZone)}
-                        {row.jobId ? (
+                        {row.jobId && labels.get(row.jobId) ? (
                           <>
                             {" · "}
                             <JobLabel label={labels.get(row.jobId)} t={t} />
@@ -109,7 +113,7 @@ export async function ApprovalsTab({ actor, t, locale, timeZone }: { actor: Acto
                             <TextInput id={`reject-${row.id}`} name="comment" required maxLength={2000} />
                           </AdminField>
                         </ActionDialog>
-                        <ActionDialog {...dialog} triggerVariant="primary" triggerLabel={t("APPROVAL.DECISION.APPROVE")} title={t("FINANCE_UI.APPROVE_TITLE")} description={t("FINANCE_UI.APPROVE_HINT")} submitLabel={t("APPROVAL.DECISION.APPROVE")} action={decideApprovalAction}>
+                        <ActionDialog {...dialog} triggerLabel={t("APPROVAL.DECISION.APPROVE")} title={t("FINANCE_UI.APPROVE_TITLE")} description={t("FINANCE_UI.APPROVE_HINT")} submitLabel={t("APPROVAL.DECISION.APPROVE")} action={decideApprovalAction}>
                           <input type="hidden" name="requestId" value={row.id} />
                           <input type="hidden" name="decision" value="APPROVE" />
                           <AdminField label={t("FINANCE_UI.COMMENT_OPTIONAL")} htmlFor={`approve-${row.id}`}>
