@@ -53,8 +53,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         center={<AppNavigation {...nav} />}
         end={
           <>
+            {/* UI wave 2a: with Leads and Customers in the bar the pill shows from 1536 px; narrower screens search on the Jobs page. */}
             {canSearchJobs ? (
-              <div className="hidden w-56 xl:block 2xl:w-64">
+              <div className="hidden w-64 2xl:block">
                 <GlobalSearch t={t} tone="onDark" />
               </div>
             ) : null}

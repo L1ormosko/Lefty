@@ -24,6 +24,10 @@ export interface E2eFixture {
     outOfScopeEmployeeNumber: string;
   };
   technician: E2eUser;
+  /** Lead Operations Manager (recovery cases, UI wave 2a). */
+  leadOps: E2eUser;
+  /** Records seeded for the wave 2a specs (`seed-wave2a.ts`). */
+  wave2a: { customerName: string; leadWork: string; caseNumber: number };
   /** Dedicated to the lockout spec so locking it does not disturb the other specs. */
   lockoutTarget: E2eUser;
   /** An employee of the SAME tenant (the CEO), used as the positive control for the isolation spec. */

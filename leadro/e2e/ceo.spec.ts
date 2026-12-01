@@ -10,10 +10,13 @@ test("the CEO signs in with MFA, sees every admin screen and the whole employee 
 
   await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
   expect(await navigationPaths(page)).toEqual([
-    // The top bar: Today, Dispatch, Jobs, Team, My day (the seeded CEO has an employee record and may record shifts) …
+    // The top bar: Today, Dispatch, Jobs, Leads (Recovery and Follow-ups fold into it), Customers, Team, My day (the seeded CEO
+    // has an employee record and may record shifts) …
     "/",
     "/dispatch",
     "/jobs",
+    "/leads",
+    "/customers",
     "/admin/employees",
     "/tech",
     // … and the gear menu with the company set-up screens.
