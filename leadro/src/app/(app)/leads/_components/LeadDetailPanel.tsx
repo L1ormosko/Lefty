@@ -78,7 +78,7 @@ export function LeadDetailPanel({ detail, t, locale, timeZone }: { detail: LeadD
             {phone}
           </a>
         ) : null}
-        {email ? <p className="text-ink-muted" dir="ltr">{email}</p> : null}
+        {email ? <p className="text-ink-muted"><bdi>{email}</bdi></p> : null}
       </DetailRow>
 
       <DetailRow label={t("LEAD.REQUESTED_WORK")}>

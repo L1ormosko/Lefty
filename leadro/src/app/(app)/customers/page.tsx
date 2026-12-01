@@ -72,7 +72,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
                       <span className="text-ink-muted">—</span>
                     )}
                   </div>
-                  <div className="w-56 truncate text-sm text-ink-muted" dir="ltr">{email ?? ""}</div>
+                  <div className="w-56 truncate text-sm text-ink-muted">{email ? <bdi>{email}</bdi> : ""}</div>
                   <div className="w-24 text-sm text-ink-muted">{locale ? t(`LOCALE.${locale.replace("-", "_").toUpperCase()}`) : ""}</div>
                 </li>
               );
